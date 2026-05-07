@@ -1,0 +1,3498 @@
+<!-- 房贷智能还款计算器 v4.0 - 2026-05-07 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="description" content="房贷提前还款计算器 - 精准计算提前还款方案，直观对比利息节省">
+        <title>房贷智能还款计算器</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+    <style>
+        /* ========== CSS Variables / Design Tokens ========== */
+        :root {
+            --color-primary: #1a73e8;
+            --color-primary-light: #4a9af5;
+            --color-primary-dark: #1557b0;
+            --color-primary-bg: #e8f0fe;
+            --color-success: #34a853;
+            --color-success-light: #e6f4ea;
+            --color-success-dark: #1e7e34;
+            --color-warning: #ea4335;
+            --color-warning-light: #fce8e6;
+            --color-warning-dark: #c5221f;
+            --color-info: #4285f4;
+            --color-info-light: #e3f2fd;
+            --color-accent: #fbbc04;
+            --color-accent-light: #fef7e0;
+
+            --color-bg: #f0f2f5;
+            --color-surface: #ffffff;
+            --color-surface-hover: #fafbfc;
+            --color-border: #dadce0;
+            --color-border-light: #e8eaed;
+            --color-text-primary: #202124;
+            --color-text-secondary: #5f6368;
+            --color-text-tertiary: #80868b;
+            --color-text-inverse: #ffffff;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 20px;
+
+            --shadow-sm: 0 1px 3px rgba(60,64,67,0.1);
+            --shadow-md: 0 2px 8px rgba(60,64,67,0.12);
+            --shadow-lg: 0 4px 16px rgba(60,64,67,0.15);
+            --shadow-xl: 0 8px 32px rgba(60,64,67,0.18);
+
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+            --font-mono: "SF Mono", "Cascadia Code", "Consolas", monospace;
+
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.25s ease;
+            --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+            --max-width: 1200px;
+        }
+
+        /* ========== Reset & Base ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--color-text-primary);
+            background-color: var(--color-bg);
+            min-height: 100vh;
+        }
+
+        /* ========== Header ========== */
+        .header {
+            background: linear-gradient(135deg, #0d47a1 0%, var(--color-primary) 40%, var(--color-primary-light) 100%);
+            color: var(--color-text-inverse);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(255,255,255,0.04) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-success), var(--color-info), var(--color-accent));
+            background-size: 300% 100%;
+            animation: headerShimmer 6s ease-in-out infinite;
+        }
+
+        @keyframes headerShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .version-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.8);
+            background: rgba(255,255,255,0.15);
+            padding: 2px 8px;
+            border-radius: 10px;
+            vertical-align: middle;
+            margin-left: 6px;
+            letter-spacing: 0;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+
+        /* ========== Main Container ========== */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        /* ========== Input Panel ========== */
+        .input-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .panel-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: box-shadow var(--transition-normal);
+        }
+
+        .panel-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .panel-card-header {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border-light);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .panel-card-header .icon {
+            font-size: 18px;
+        }
+
+        .panel-card-body {
+            padding: var(--spacing-lg);
+        }
+
+        /* ========== Form Elements ========== */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: var(--font-family);
+            color: var(--color-text-primary);
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .form-input::placeholder {
+            color: var(--color-text-tertiary);
+            font-size: 13px;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235f6368' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .form-select:focus {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231a73e8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        }
+
+        .form-date {
+            cursor: pointer;
+        }
+
+        .form-date::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.6;
+        }
+
+        .form-date::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+
+        /* Radio Groups */
+        .radio-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .radio-item input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--color-border);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .radio-item input[type="radio"]:checked {
+            border-color: var(--color-primary);
+            background: var(--color-primary);
+        }
+
+        .radio-item input[type="radio"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .radio-item input[type="radio"]:focus-visible {
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.2);
+        }
+
+        .radio-item label {
+            font-size: 14px;
+            color: var(--color-text-primary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Field Sections */
+        .field-section {
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px dashed var(--color-border-light);
+        }
+
+        .field-section.hidden {
+            display: none;
+        }
+
+        .combined-group {
+            background: var(--color-primary-bg);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .combined-group:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .combined-group-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-primary-dark);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Calculate Button */
+        .btn-calculate {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            width: 100%;
+            padding: 14px 24px;
+            margin-top: var(--spacing-lg);
+            font-size: 16px;
+            font-weight: 600;
+            font-family: var(--font-family);
+            color: var(--color-text-inverse);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(26,115,232,0.4);
+            background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(26,115,232,0.3);
+        }
+
+        .btn-calculate .emoji {
+            font-size: 18px;
+        }
+
+        /* ========== Prepayment Records ========== */
+        .prepayment-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .btn-add-prepayment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            width: 100%;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-family);
+            color: var(--color-primary);
+            background: transparent;
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+        }
+
+        .btn-add-prepayment:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-bg);
+        }
+
+        .prepayment-record {
+            position: relative;
+            background: var(--color-surface-hover);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            animation: recordSlideIn 0.3s ease-out;
+            transition: all var(--transition-normal);
+        }
+
+        .prepayment-record:hover {
+            border-color: var(--color-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .prepayment-record.removing {
+            animation: recordFadeOut 0.25s ease-out forwards;
+        }
+
+        @keyframes recordSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                max-height: 400px;
+            }
+        }
+
+        @keyframes recordFadeOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+                max-height: 0;
+                padding: 0;
+                margin: 0;
+                border: 0;
+            }
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .record-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .btn-delete-prepayment {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            color: var(--color-text-tertiary);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            line-height: 1;
+        }
+
+        .btn-delete-prepayment:hover {
+            color: var(--color-warning);
+            background: var(--color-warning-light);
+            border-color: rgba(234,67,53,0.2);
+        }
+
+        .prepayment-record .radio-group {
+            gap: var(--spacing-sm);
+        }
+
+        .prepayment-record .radio-item label {
+            font-size: 13px;
+        }
+
+        /* ========== Summary Cards ========== */
+        .results-section {
+            margin-bottom: var(--spacing-xl);
+            display: none;
+        }
+
+        .results-section.visible {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .summary-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            transition: all var(--transition-normal);
+            border: 1px solid var(--color-border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-card.card-neutral::before {
+            background: var(--color-text-tertiary);
+        }
+
+        .summary-card.card-success::before {
+            background: var(--color-success);
+        }
+
+        .summary-card.card-success {
+            border-color: rgba(52,168,83,0.2);
+            background: linear-gradient(180deg, var(--color-success-light) 0%, var(--color-surface) 30%);
+        }
+
+        .summary-card.card-info::before {
+            background: var(--color-info);
+        }
+
+        .summary-card.card-info {
+            border-color: rgba(66,133,244,0.2);
+            background: linear-gradient(180deg, var(--color-info-light) 0%, var(--color-surface) 30%);
+        }
+
+        .summary-card .card-icon {
+            font-size: 24px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .summary-card .card-label {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .summary-card .card-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.5px;
+        }
+
+        .summary-card.card-success .card-value {
+            color: var(--color-success-dark);
+        }
+
+        .summary-card.card-info .card-value {
+            color: var(--color-primary-dark);
+        }
+
+        .summary-card .card-sub {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+            margin-top: var(--spacing-xs);
+        }
+
+        /* ========== Prepayment Details ========== */
+        .prepay-details-section {
+            display: none;
+        }
+
+        .prepay-details-section.visible {
+            display: block;
+            animation: fadeInUp 0.5s ease-out 0.05s both;
+        }
+
+        .prepay-details-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prepay-detail-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--color-border, #e5e7eb);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .prepay-detail-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .prepay-detail-index {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .prepay-detail-info {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 20px;
+            font-size: 13px;
+            color: #5f6368;
+        }
+
+        .prepay-detail-info .detail-label {
+            color: #80868b;
+        }
+
+        .prepay-detail-info .detail-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .prepay-detail-saved {
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .prepay-detail-saved .saved-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .prepay-detail-saved .saved-label {
+            font-size: 12px;
+            color: #80868b;
+        }
+
+        /* ========== Charts ========== */
+        .charts-section {
+            margin-bottom: var(--spacing-xl);
+            display: none;
+        }
+
+        .charts-section.visible {
+            display: block;
+            animation: fadeInUp 0.5s ease-out 0.1s both;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-lg);
+        }
+
+        .chart-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: box-shadow var(--transition-normal);
+        }
+
+        .chart-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-card-header {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border-light);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .chart-card-body {
+            padding: var(--spacing-md);
+        }
+
+        .chart-container {
+            width: 100%;
+            min-height: 350px;
+            position: relative;
+        }
+
+        /* ========== Detail Table ========== */
+        .table-section {
+            margin-bottom: var(--spacing-xl);
+            display: none;
+        }
+
+        .table-section.visible {
+            display: block;
+            animation: fadeInUp 0.5s ease-out 0.2s both;
+        }
+
+        .table-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .table-card-header {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .table-card-header .section-title {
+            margin-bottom: 0;
+        }
+
+        .tab-group {
+            display: flex;
+            background: var(--color-bg);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--font-family);
+            color: var(--color-text-secondary);
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .tab-btn:hover {
+            color: var(--color-text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--color-primary);
+            background: var(--color-surface);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            max-height: 500px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        .table-wrapper::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background: var(--color-bg);
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 3px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: var(--color-text-tertiary);
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .detail-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .detail-table thead th {
+            padding: 12px 16px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--color-text-secondary);
+            background: var(--color-bg);
+            border-bottom: 2px solid var(--color-border);
+            white-space: nowrap;
+        }
+
+        .detail-table thead th:first-child {
+            text-align: center;
+        }
+
+        .detail-table thead th:nth-child(2) {
+            text-align: left;
+        }
+
+        .detail-table tbody tr {
+            transition: background-color var(--transition-fast);
+        }
+
+        .detail-table tbody tr:nth-child(even) {
+            background-color: var(--color-surface-hover);
+        }
+
+        .detail-table tbody tr:hover {
+            background-color: var(--color-primary-bg);
+        }
+
+        .detail-table tbody td {
+            padding: 10px 16px;
+            text-align: right;
+            color: var(--color-text-primary);
+            border-bottom: 1px solid var(--color-border-light);
+            font-variant-numeric: tabular-nums;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .detail-table tbody td:first-child {
+            text-align: center;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        .detail-table tbody td:nth-child(2) {
+            text-align: left;
+            font-family: var(--font-family);
+        }
+
+        .detail-table tbody tr.row-prepayment {
+            background-color: var(--color-accent-light) !important;
+        }
+
+        .detail-table tbody tr.row-prepayment td {
+            font-weight: 600;
+            color: var(--color-warning-dark);
+        }
+
+        .detail-table tbody tr.row-prepayment td:last-child {
+            color: var(--color-warning);
+        }
+
+        .detail-table tfoot tr {
+            background: var(--color-bg) !important;
+        }
+
+        .detail-table tfoot td {
+            padding: 12px 16px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--color-text-primary);
+            border-top: 2px solid var(--color-border);
+            border-bottom: none;
+        }
+
+        .detail-table tfoot td:first-child {
+            text-align: center;
+        }
+
+        .detail-table tfoot td:nth-child(2) {
+            text-align: left;
+            font-family: var(--font-family);
+        }
+
+        .badge-prepayment {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-warning-dark);
+            background: var(--color-warning-light);
+            border-radius: 3px;
+            font-family: var(--font-family);
+        }
+
+        /* ========== Footer ========== */
+        .footer {
+            text-align: center;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            color: var(--color-text-tertiary);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .footer a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ========== Utility ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-mono {
+            font-family: var(--font-mono);
+        }
+
+        .text-success {
+            color: var(--color-success);
+        }
+
+        .text-warning {
+            color: var(--color-warning);
+        }
+
+        /* ========== Validation Errors ========== */
+        .form-error {
+            color: var(--color-warning);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-error.visible {
+            display: block;
+            animation: fadeInUp 0.2s ease-out;
+        }
+
+        .form-input.input-error,
+        .form-select.input-error {
+            border-color: var(--color-warning);
+            box-shadow: 0 0 0 3px rgba(234,67,53,0.12);
+        }
+
+        /* ========== Responsive: Tablet ========== */
+        @media (max-width: 1024px) {
+            .input-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: var(--spacing-md);
+            }
+        }
+
+        /* ========== Responsive: Mobile ========== */
+        @media (max-width: 768px) {
+            .header {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header p {
+                font-size: 13px;
+            }
+
+            .container {
+                padding: var(--spacing-sm);
+            }
+
+            .input-panel {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--spacing-sm);
+            }
+
+            .summary-card .card-value {
+                font-size: 20px;
+            }
+
+            .summary-card {
+                padding: var(--spacing-md);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .chart-container {
+                min-height: 280px;
+            }
+
+            .radio-group {
+                gap: var(--spacing-sm);
+            }
+
+            .radio-item label {
+                font-size: 13px;
+            }
+
+            .panel-card-body {
+                padding: var(--spacing-md);
+            }
+
+            .table-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .summary-card .card-value {
+                font-size: 18px;
+            }
+
+            .summary-card .card-icon {
+                font-size: 20px;
+            }
+
+            .detail-table {
+                font-size: 12px;
+            }
+
+            .detail-table thead th,
+            .detail-table tbody td,
+            .detail-table tfoot td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Header ===== -->
+    <header class="header">
+        <div class="header-content">
+            <h1>🏠 房贷智能还款计算器 <span class="version-badge">v4.0</span></h1>
+            <p>精准计算提前还款方案，直观对比利息节省</p>
+        </div>
+    </header>
+
+    <!-- ===== Main Content ===== -->
+    <main class="container">
+
+        <!-- ===== Input Panel ===== -->
+        <section class="input-panel">
+
+            <!-- Left: Loan Basic Info -->
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <span class="icon">📋</span>
+                    贷款基本信息
+                </div>
+                <div class="panel-card-body">
+
+                    <!-- Loan Type -->
+                    <div class="form-group">
+                        <label class="form-label">贷款类型</label>
+                        <div class="radio-group">
+                            <span class="radio-item">
+                                <input type="radio" name="loan-type" id="loan-type-fund" value="fund">
+                                <label for="loan-type-fund">纯公积金</label>
+                            </span>
+                            <span class="radio-item">
+                                <input type="radio" name="loan-type" id="loan-type-commercial" value="commercial" checked>
+                                <label for="loan-type-commercial">纯商业</label>
+                            </span>
+                            <span class="radio-item">
+                                <input type="radio" name="loan-type" id="loan-type-combined" value="combined">
+                                <label for="loan-type-combined">组合贷款</label>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Single Loan Fields (纯公积金 / 纯商业) -->
+                    <div id="single-fields" class="field-section">
+                        <div class="form-group">
+                            <label class="form-label" for="loan-amount">贷款总额（万元）</label>
+                            <input type="number" class="form-input" id="loan-amount" placeholder="例如: 100" step="0.01" min="0">
+                            <div class="form-error" id="error-loan-amount"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="annual-rate">年利率（%）</label>
+                            <input type="number" class="form-input" id="annual-rate" placeholder="例如: 3.85" step="0.01" min="0">
+                            <div class="form-error" id="error-annual-rate"></div>
+                        </div>
+                    </div>
+
+                    <!-- Combined Loan Fields (组合贷款) -->
+                    <div id="combined-fields" class="field-section hidden">
+                        <div class="combined-group">
+                            <div class="combined-group-label">🏦 公积金贷款</div>
+                            <div class="form-group">
+                                <label class="form-label" for="fund-amount">公积金贷款额（万元）</label>
+                                <input type="number" class="form-input" id="fund-amount" placeholder="例如: 60" step="0.01" min="0">
+                                <div class="form-error" id="error-fund-amount"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="fund-rate">公积金年利率（%）</label>
+                                <input type="number" class="form-input" id="fund-rate" placeholder="例如: 2.85" step="0.01" min="0">
+                                <div class="form-error" id="error-fund-rate"></div>
+                            </div>
+                        </div>
+                        <div class="combined-group">
+                            <div class="combined-group-label">🏢 商业贷款</div>
+                            <div class="form-group">
+                                <label class="form-label" for="commercial-amount">商业贷款额（万元）</label>
+                                <input type="number" class="form-input" id="commercial-amount" placeholder="例如: 40" step="0.01" min="0">
+                                <div class="form-error" id="error-commercial-amount"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="commercial-rate">商业年利率（%）</label>
+                                <input type="number" class="form-input" id="commercial-rate" placeholder="例如: 4.20" step="0.01" min="0">
+                                <div class="form-error" id="error-commercial-rate"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Years -->
+                    <div class="form-group">
+                        <label class="form-label" for="loan-years">贷款年限</label>
+                        <select class="form-select" id="loan-years">
+                            <option value="" disabled>请选择贷款年限</option>
+                            <option value="5">5年（60期）</option>
+                            <option value="10">10年（120期）</option>
+                            <option value="15">15年（180期）</option>
+                            <option value="20">20年（240期）</option>
+                            <option value="25">25年（300期）</option>
+                            <option value="30" selected>30年（360期）</option>
+                        </select>
+                    </div>
+
+                    <!-- Repayment Method -->
+                    <div class="form-group">
+                        <label class="form-label">还款方式</label>
+                        <div class="radio-group">
+                            <span class="radio-item">
+                                <input type="radio" name="repayment-method" id="method-equal-installment" value="equal_installment" checked>
+                                <label for="method-equal-installment">等额本息</label>
+                            </span>
+                            <span class="radio-item">
+                                <input type="radio" name="repayment-method" id="method-equal-principal" value="equal_principal">
+                                <label for="method-equal-principal">等额本金</label>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="form-group">
+                        <label class="form-label" for="start-date">开始还款日期</label>
+                        <input type="date" class="form-input form-date" id="start-date">
+                        <div class="form-error" id="error-start-date"></div>
+                    </div>
+
+                    <!-- Payment Day -->
+                    <div class="form-group">
+                        <label class="form-label" for="payment-day">每月还款日</label>
+                        <select class="form-select" id="payment-day">
+                            <option value="" disabled>请选择还款日</option>
+                        </select>
+                    </div>
+
+                    <!-- Calculate Button -->
+                    <button type="button" class="btn-calculate" id="btn-calculate">
+                        <span class="emoji">💰</span>
+                        开始计算
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Prepayment Records -->
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <span class="icon">💳</span>
+                    提前还款记录
+                </div>
+                <div class="panel-card-body">
+                    <div id="prepayment-list" class="prepayment-list">
+                        <!-- Prepayment records will be added here dynamically -->
+                    </div>
+                    <button type="button" class="btn-add-prepayment" id="btn-add-prepayment">
+                        ＋ 添加提前还款记录
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===== Summary Cards ===== -->
+        <section class="results-section" id="results-section">
+            <h2 class="section-title">📊 计算结果概览</h2>
+            <div class="summary-cards">
+                <div class="summary-card card-neutral">
+                    <div class="card-icon">🏦</div>
+                    <div class="card-label">原始总利息</div>
+                    <div class="card-value" id="summary-original-interest">--</div>
+                    <div class="card-sub" id="summary-original-months">还款 -- 月</div>
+                </div>
+                <div class="summary-card card-neutral">
+                    <div class="card-icon">💰</div>
+                    <div class="card-label">新总利息</div>
+                    <div class="card-value" id="summary-new-interest">--</div>
+                    <div class="card-sub" id="summary-new-months">还款 -- 月</div>
+                </div>
+                <div class="summary-card card-success">
+                    <div class="card-icon">✨</div>
+                    <div class="card-label">节省利息</div>
+                    <div class="card-value" id="summary-saved-interest">--</div>
+                    <div class="card-sub" id="summary-saved-months">提前 -- 月还清</div>
+                </div>
+                <div class="summary-card card-info">
+                    <div class="card-icon">📊</div>
+                    <div class="card-label">节省比例</div>
+                    <div class="card-value" id="summary-saved-percentage">--</div>
+                    <div class="card-sub">&nbsp;</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section prepay-details-section" id="prepay-details-section">
+            <h2 class="section-title">💡 每次提前还款节省明细</h2>
+            <div id="prepay-details-content" class="prepay-details-content">
+            </div>
+        </section>
+
+        <!-- ===== Charts ===== -->
+        <section class="charts-section" id="charts-section">
+            <h2 class="section-title">📈 图表分析</h2>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-card-header">📉 剩余本金对比</div>
+                    <div class="chart-card-body">
+                        <div class="chart-container" id="chart-principal"></div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">🥧 本金利息构成对比</div>
+                    <div class="chart-card-body">
+                        <div class="chart-container" id="chart-pie"></div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">📈 累计利息对比</div>
+                    <div class="chart-card-body">
+                        <div class="chart-container" id="chart-interest"></div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">📊 还款概览对比</div>
+                    <div class="chart-card-body">
+                        <div class="chart-container" id="chart-overview"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Detail Table ===== -->
+        <section class="table-section" id="table-section">
+            <div class="table-card">
+                <div class="table-card-header">
+                    <h2 class="section-title">📋 还款明细</h2>
+                    <div class="tab-group" id="detail-tabs">
+                        <button class="tab-btn active" id="tab-original">原始还款方案</button>
+                        <button class="tab-btn" id="tab-modified">提前还款后方案</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>期数</th>
+                                <th>还款日期</th>
+                                <th>月供（元）</th>
+                                <th>本金（元）</th>
+                                <th>利息（元）</th>
+                                <th>剩余本金（元）</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-table-body">
+                            <tr>
+                                <td colspan="7" style="text-align:center; color:var(--color-text-tertiary); padding:40px; font-family:var(--font-family);">
+                                    请填写贷款信息后点击「开始计算」
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" style="text-align:center; font-weight:700;">合计</td>
+                                <td id="total-monthly">--</td>
+                                <td id="total-principal">--</td>
+                                <td id="total-interest">--</td>
+                                <td>--</td>
+                                <td>--</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+        <p>房贷提前还款计算器 · 仅供参考，实际还款以银行计算为准</p>
+        <p>计算结果基于等额本息/等额本金公式，不包含罚息及手续费</p>
+    </footer>
+
+    <!-- ===== Scripts ===== -->
+    <script>
+    // ===========================================================================
+    // CALCULATION ENGINE (calc-engine.js embedded)
+    // ===========================================================================
+
+    /**
+     * Mortgage Prepayment Calculation Engine (房贷提前还款计算引擎)
+     * Pure JavaScript — no DOM, no external dependencies.
+     * All monetary values rounded to 2 decimal places.
+     */
+
+    function _r(v) {
+        return Math.round(v * 100) / 100;
+    }
+
+    function _daysInMonth(year, month) {
+        return new Date(year, month, 0).getDate();
+    }
+
+    function _addOneMonth(year, month, day) {
+        var nm = month + 1;
+        var ny = year;
+        if (nm > 12) { nm = 1; ny++; }
+        var maxD = _daysInMonth(ny, nm);
+        var nd = day > maxD ? maxD : day;
+        return { year: ny, month: nm, day: nd };
+    }
+
+    function _fmt(y, m, d) {
+        return (
+            y + '-' +
+            (m < 10 ? '0' : '') + m + '-' +
+            (d < 10 ? '0' : '') + d
+        );
+    }
+
+    function _generateDates(startDateStr, paymentDay, totalMonths) {
+        var parts = startDateStr.split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        var d = parseInt(parts[2], 10);
+        var dates = [];
+        for (var i = 0; i < totalMonths; i++) {
+            if (i === 0) {
+                dates.push(_fmt(y, m, d));
+            } else {
+                var maxD = _daysInMonth(y, m);
+                var useDay = paymentDay > maxD ? maxD : paymentDay;
+                dates.push(_fmt(y, m, useDay));
+            }
+            var next = _addOneMonth(y, m, 1);
+            y = next.year;
+            m = next.month;
+        }
+        return dates;
+    }
+
+    function _parseDate(str) {
+        var p = str.split('-');
+        return { year: parseInt(p[0], 10), month: parseInt(p[1], 10), day: parseInt(p[2], 10) };
+    }
+
+    function _cmpDate(a, b) {
+        return a < b ? -1 : a > b ? 1 : 0;
+    }
+
+    // 等额本息
+    function calcEqualInstallment(principal, annualRate, totalMonths) {
+        var P = principal;
+        var r = annualRate / 12 / 100;
+        var n = totalMonths;
+        var pow = Math.pow(1 + r, n);
+        var M = P * r * pow / (pow - 1);
+        M = _r(M);
+
+        var schedule = [];
+        var remaining = P;
+        var totalPayment = 0;
+        var totalInterest = 0;
+
+        for (var i = 1; i <= n; i++) {
+            var interest = _r(remaining * r);
+            var principalPart = (i === n) ? _r(remaining) : _r(M - interest);
+            if (principalPart > _r(remaining + 0.005)) { principalPart = _r(remaining); }
+            var payment = _r(principalPart + interest);
+            remaining = _r(remaining - principalPart);
+            if (remaining < 0) { remaining = 0; }
+            totalPayment = _r(totalPayment + payment);
+            totalInterest = _r(totalInterest + interest);
+
+            schedule.push({
+                month: i, payment: payment, principal: principalPart,
+                interest: interest, remainingPrincipal: remaining,
+                isPrepayment: false, prepaymentAmount: 0, note: ''
+            });
+        }
+
+        return { monthlyPayment: M, totalPayment: _r(totalPayment), totalInterest: _r(totalInterest), schedule: schedule };
+    }
+
+    // 等额本金
+    function calcEqualPrincipal(principal, annualRate, totalMonths) {
+        var P = principal;
+        var r = annualRate / 12 / 100;
+        var n = totalMonths;
+        var monthlyPrincipal = _r(P / n);
+
+        var schedule = [];
+        var remaining = P;
+        var totalPayment = 0;
+        var totalInterest = 0;
+
+        for (var i = 1; i <= n; i++) {
+            var interest = _r(remaining * r);
+            var pp = (i === n) ? _r(remaining) : monthlyPrincipal;
+            var payment = _r(pp + interest);
+            remaining = _r(remaining - pp);
+            if (remaining < 0) { remaining = 0; }
+            totalPayment = _r(totalPayment + payment);
+            totalInterest = _r(totalInterest + interest);
+
+            schedule.push({
+                month: i, payment: payment, principal: pp,
+                interest: interest, remainingPrincipal: remaining,
+                isPrepayment: false, prepaymentAmount: 0, note: ''
+            });
+        }
+
+        return {
+            firstMonthPayment: schedule[0].payment,
+            lastMonthPayment: schedule[n - 1].payment,
+            totalPayment: _r(totalPayment), totalInterest: _r(totalInterest),
+            schedule: schedule
+        };
+    }
+
+    // generateAmortizationSchedule
+    function generateAmortizationSchedule(principal, annualRate, totalMonths, method, startDate, paymentDay) {
+        var result;
+        if (method === 'equal_installment') {
+            result = calcEqualInstallment(principal, annualRate, totalMonths);
+        } else {
+            result = calcEqualPrincipal(principal, annualRate, totalMonths);
+        }
+        var dates = _generateDates(startDate, paymentDay, totalMonths);
+        for (var i = 0; i < result.schedule.length; i++) {
+            result.schedule[i].date = dates[i];
+        }
+        return result.schedule;
+    }
+
+    // Rebuild helpers
+    function _rebuildEqualInstallment(remainingPrincipal, monthlyPayment, r, remainingMonths, startMonthIndex, dates, keepPayment) {
+        var P = remainingPrincipal;
+        var entries = [];
+        var totalM;
+
+        if (keepPayment) {
+            var factor = 1 - P * r / monthlyPayment;
+            if (factor <= 0) { totalM = remainingMonths; }
+            else { totalM = Math.ceil(-Math.log(factor) / Math.log(1 + r)); }
+        } else {
+            totalM = remainingMonths;
+            var pow = Math.pow(1 + r, totalM);
+            monthlyPayment = _r(P * r * pow / (pow - 1));
+        }
+
+        var rem = P;
+        for (var i = 1; i <= totalM; i++) {
+            var interest = _r(rem * r);
+            var pp;
+            if (i === totalM) { pp = _r(rem); }
+            else {
+                pp = _r(monthlyPayment - interest);
+                if (pp > _r(rem + 0.005)) { pp = _r(rem); }
+            }
+            var payment = _r(pp + interest);
+            rem = _r(rem - pp);
+            if (rem < 0) { rem = 0; }
+            var dateIdx = startMonthIndex + i - 1;
+            entries.push({
+                month: startMonthIndex + i, date: dateIdx < dates.length ? dates[dateIdx] : '',
+                payment: payment, principal: pp, interest: interest,
+                remainingPrincipal: rem, isPrepayment: false, prepaymentAmount: 0, note: ''
+            });
+            if (rem <= 0.01) { break; }
+        }
+        return { entries: entries, actualMonths: entries.length };
+    }
+
+    function _rebuildEqualPrincipal(remainingPrincipal, monthlyPrincipalP, r, remainingMonths, startMonthIndex, dates, keepPrincipal) {
+        var P = remainingPrincipal;
+        var entries = [];
+        var mp;
+        if (keepPrincipal) { mp = monthlyPrincipalP; }
+        else { mp = _r(P / remainingMonths); }
+
+        var rem = P;
+        var totalM = Math.ceil(P / mp);
+        for (var i = 1; i <= totalM; i++) {
+            var interest = _r(rem * r);
+            var pp = (i === totalM) ? _r(rem) : mp;
+            var payment = _r(pp + interest);
+            rem = _r(rem - pp);
+            if (rem < 0) { rem = 0; }
+            var dateIdx = startMonthIndex + i - 1;
+            entries.push({
+                month: startMonthIndex + i, date: dateIdx < dates.length ? dates[dateIdx] : '',
+                payment: payment, principal: pp, interest: interest,
+                remainingPrincipal: rem, isPrepayment: false, prepaymentAmount: 0, note: ''
+            });
+            if (rem <= 0.01) { break; }
+        }
+        return { entries: entries, actualMonths: entries.length };
+    }
+
+    // applyPrepayments
+    function applyPrepayments(originalSchedule, prepayments, principal, annualRate, method) {
+        if (!prepayments || prepayments.length === 0) {
+            var emptySummary = _buildSummary(originalSchedule, originalSchedule);
+            return { modifiedSchedule: originalSchedule.slice(), summary: emptySummary };
+        }
+        var r = annualRate / 12 / 100;
+        var schedule = originalSchedule.slice();
+        var originalTotalInterest = 0;
+        for (var oi = 0; oi < originalSchedule.length; oi++) {
+            originalTotalInterest = _r(originalTotalInterest + originalSchedule[oi].interest);
+        }
+        var originalTotalMonths = originalSchedule.length;
+        var perPrepayDetails = [];
+
+        for (var pi = 0; pi < prepayments.length; pi++) {
+            var prepay = prepayments[pi];
+            var prepayDate = prepay.date;
+            var prepayAmt = prepay.amount;
+            var strategy = prepay.strategy;
+            var entryIdx = -1;
+            for (var si = 0; si < schedule.length; si++) {
+                if (schedule[si].date === prepayDate) { entryIdx = si; break; }
+            }
+            if (entryIdx === -1) {
+                var prepayYM = prepayDate.substring(0, 7);
+                for (var si2 = 0; si2 < schedule.length; si2++) {
+                    if (schedule[si2].date.substring(0, 7) === prepayYM) { entryIdx = si2; break; }
+                }
+            }
+            if (entryIdx === -1) { continue; }
+            var remaining = schedule[entryIdx].remainingPrincipal;
+            if (prepayAmt > remaining) { prepayAmt = remaining; }
+            if (prepayAmt <= 0) { continue; }
+            var totalInterestBefore = 0;
+            for (var tib = 0; tib < schedule.length; tib++) { totalInterestBefore = _r(totalInterestBefore + schedule[tib].interest); }
+            var scheduleLengthBefore = schedule.length;
+            var newRemaining = _r(remaining - prepayAmt);
+            schedule[entryIdx].isPrepayment = true;
+            schedule[entryIdx].prepaymentAmount = prepayAmt;
+            schedule[entryIdx].remainingPrincipal = newRemaining;
+            schedule[entryIdx].note = '提前还款 ' + prepayAmt.toFixed(2) + ' 元';
+            if (newRemaining <= 0.01) { schedule = schedule.slice(0, entryIdx + 1); continue; }
+            var startIdx = entryIdx + 1;
+            var oldRemainingMonths = schedule.length - startIdx;
+            if (method === 'equal_installment') {
+                var monthlyPayment = schedule[entryIdx].payment;
+                var rebuild = _rebuildEqualInstallment(
+                    newRemaining, monthlyPayment, r, oldRemainingMonths, startIdx,
+                    schedule.map(function (e) { return e.date; }),
+                    strategy === 'shorten_term'
+                );
+                schedule = schedule.slice(0, startIdx).concat(rebuild.entries);
+            } else {
+                var monthlyP = schedule[entryIdx].principal;
+                var rebuild2 = _rebuildEqualPrincipal(
+                    newRemaining, monthlyP, r, oldRemainingMonths, startIdx,
+                    schedule.map(function (e) { return e.date; }),
+                    strategy === 'shorten_term'
+                );
+                schedule = schedule.slice(0, startIdx).concat(rebuild2.entries);
+            }
+            for (var ri = 0; ri < schedule.length; ri++) { schedule[ri].month = ri + 1; }
+            var totalInterestAfter = 0;
+            for (var tia = 0; tia < schedule.length; tia++) { totalInterestAfter = _r(totalInterestAfter + schedule[tia].interest); }
+            perPrepayDetails.push({
+                index: pi + 1,
+                date: prepayDate,
+                amount: prepayAmt,
+                strategy: strategy === 'shorten_term' ? '缩短年限' : '减少月供',
+                target: 'commercial',
+                savedInterest: _r(totalInterestBefore - totalInterestAfter),
+                monthsBefore: scheduleLengthBefore,
+                monthsAfter: schedule.length,
+                monthsReduced: scheduleLengthBefore - schedule.length
+            });
+        }
+
+        var newTotalInterest = 0, newTotalPayment = 0;
+        for (var ni = 0; ni < schedule.length; ni++) {
+            newTotalInterest = _r(newTotalInterest + schedule[ni].interest);
+            newTotalPayment = _r(newTotalPayment + schedule[ni].payment + schedule[ni].prepaymentAmount);
+        }
+        var summary = {
+            originalTotalInterest: originalTotalInterest,
+            newTotalInterest: newTotalInterest,
+            savedInterest: _r(originalTotalInterest - newTotalInterest),
+            savedPercentage: originalTotalInterest > 0 ? _r((originalTotalInterest - newTotalInterest) / originalTotalInterest * 100) : 0,
+            originalMonths: originalTotalMonths,
+            newMonths: schedule.length,
+            originalTotalMonths: originalTotalMonths,
+            newTotalMonths: schedule.length,
+            savedMonths: originalTotalMonths - schedule.length,
+            perPrepayDetails: perPrepayDetails
+        };
+        return { modifiedSchedule: schedule, summary: summary };
+    }
+
+    // calcCombinedLoan
+    function calcCombinedLoan(fundPrincipal, fundRate, commercialPrincipal, commercialRate, totalMonths, method, startDate, paymentDay) {
+        var fundSchedule = generateAmortizationSchedule(fundPrincipal, fundRate, totalMonths, method, startDate, paymentDay);
+        var commercialSchedule = generateAmortizationSchedule(commercialPrincipal, commercialRate, totalMonths, method, startDate, paymentDay);
+        var combinedSchedule = [];
+        var totalMonthlyPayment = 0;
+        for (var i = 0; i < totalMonths; i++) {
+            var fe = fundSchedule[i];
+            var ce = commercialSchedule[i];
+            var combined = {
+                month: i + 1, date: fe.date,
+                payment: _r(fe.payment + ce.payment), principal: _r(fe.principal + ce.principal),
+                interest: _r(fe.interest + ce.interest), remainingPrincipal: _r(fe.remainingPrincipal + ce.remainingPrincipal),
+                isPrepayment: false, prepaymentAmount: 0, note: '',
+                fundPayment: fe.payment, fundPrincipal: fe.principal, fundInterest: fe.interest, fundRemaining: fe.remainingPrincipal,
+                commercialPayment: ce.payment, commercialPrincipalPart: ce.principal, commercialInterest: ce.interest, commercialRemaining: ce.remainingPrincipal
+            };
+            combinedSchedule.push(combined);
+            if (i === 0) { totalMonthlyPayment = combined.payment; }
+        }
+        return { fundSchedule: fundSchedule, commercialSchedule: commercialSchedule, combinedSchedule: combinedSchedule, totalMonthlyPayment: totalMonthlyPayment };
+    }
+
+    // applyCombinedPrepayments
+    function applyCombinedPrepayments(combinedSchedule, prepayments, fundPrincipal, fundRate, commercialPrincipal, commercialRate, totalMonths, method, startDate, paymentDay) {
+        if (!prepayments || prepayments.length === 0) {
+            var es = _buildSummary(combinedSchedule, combinedSchedule);
+            return { modifiedSchedule: combinedSchedule.slice(), summary: es };
+        }
+        var fundSched = [], commSched = [];
+        for (var i = 0; i < combinedSchedule.length; i++) {
+            var c = combinedSchedule[i];
+            fundSched.push({ month: c.month, date: c.date, payment: c.fundPayment, principal: c.fundPrincipal, interest: c.fundInterest, remainingPrincipal: c.fundRemaining, isPrepayment: false, prepaymentAmount: 0, note: '' });
+            commSched.push({ month: c.month, date: c.date, payment: c.commercialPayment, principal: c.commercialPrincipalPart, interest: c.commercialInterest, remainingPrincipal: c.commercialRemaining, isPrepayment: false, prepaymentAmount: 0, note: '' });
+        }
+var fundPrepays = [], commPrepays = [];
+        // Collect non-smart prepayments first
+        var smartPrepays = [];
+        for (var pi = 0; pi < prepayments.length; pi++) {
+            var p = prepayments[pi];
+            if (p.target === 'fund') { fundPrepays.push(p); }
+            else if (p.target === 'commercial') { commPrepays.push(p); }
+            else if (p.target === 'smart') {
+                smartPrepays.push(p);
+            }
+            else {
+                var totalRemaining = _getRemainingAt(fundSched, p.date) + _getRemainingAt(commSched, p.date);
+                if (totalRemaining <= 0) { continue; }
+                var fundRatio = _getRemainingAt(fundSched, p.date) / totalRemaining;
+                fundPrepays.push({ date: p.date, amount: _r(p.amount * fundRatio), strategy: p.strategy, target: 'fund' });
+                commPrepays.push({ date: p.date, amount: _r(p.amount * (1 - fundRatio)), strategy: p.strategy, target: 'commercial' });
+            }
+        }
+
+        // Smart allocation optimization — inverse month search
+        // 设商贷缩短 x 月、公积金缩短 y 月，反算所需还款金额，
+        // 筛选总金额在预算 ±1万 以内的 (x,y) 组合，选最省利息的。
+        // 等额本息：requiredRemaining = MP × (1-(1+r)^(-targetN)) / r
+        // 等额本金：requiredRemaining = monthlyP × targetN
+        // 对于"减少月供"策略（期数不变），优先将资金分配给利率高的贷款。
+        function _deepCopySched(s) { return s.map(function(e) { return Object.assign({}, e); }); }
+        function _simulateSplit(fundAmt, commAmt) {
+            var tfp = fundPrepays.slice(), tcp = commPrepays.slice();
+            if (fundAmt > 0) tfp.push({ date: sp.date, amount: _r(fundAmt), strategy: sp.strategy, target: 'fund' });
+            if (commAmt > 0) tcp.push({ date: sp.date, amount: _r(commAmt), strategy: sp.strategy, target: 'commercial' });
+            var fr = applyPrepayments(_deepCopySched(fundSched), tfp, fundPrincipal, fundRate, method);
+            var cr = applyPrepayments(_deepCopySched(commSched), tcp, commercialPrincipal, commercialRate, method);
+            return fr.summary.newTotalInterest + cr.summary.newTotalInterest;
+        }
+
+        for (var si = 0; si < smartPrepays.length; si++) {
+            var sp = smartPrepays[si];
+            var fundRem = _getRemainingAt(fundSched, sp.date);
+            var commRem = _getRemainingAt(commSched, sp.date);
+            var totalPrepay = sp.amount;
+            var bestFundAmt = 0, bestCommAmt = 0, bestTotalInterest = Infinity;
+
+            if (sp.strategy === 'shorten_term') {
+                // 反算：遍历整数月份组合，找预算±1万内的最优
+                var fundR = fundRate / 12 / 100;
+                var commR = commercialRate / 12 / 100;
+                // 获取提前还款日对应的期号和月供/月本金
+                var fundEntryIdx = -1, commEntryIdx = -1;
+                for (var fei = 0; fei < fundSched.length; fei++) {
+                    if (fundSched[fei].date === sp.date) { fundEntryIdx = fei; break; }
+                }
+                if (fundEntryIdx === -1) {
+                    var ym = sp.date.substring(0, 7);
+                    for (var fei2 = 0; fei2 < fundSched.length; fei2++) {
+                        if (fundSched[fei2].date.substring(0, 7) === ym) { fundEntryIdx = fei2; break; }
+                    }
+                }
+                for (var cei = 0; cei < commSched.length; cei++) {
+                    if (commSched[cei].date === sp.date) { commEntryIdx = cei; break; }
+                }
+                if (commEntryIdx === -1) {
+                    var ym2 = sp.date.substring(0, 7);
+                    for (var cei2 = 0; cei2 < commSched.length; cei2++) {
+                        if (commSched[cei2].date.substring(0, 7) === ym2) { commEntryIdx = cei2; break; }
+                    }
+                }
+
+                var fundOldMonths = fundEntryIdx >= 0 ? fundSched.length - fundEntryIdx - 1 : 0;
+                var commOldMonths = commEntryIdx >= 0 ? commSched.length - commEntryIdx - 1 : 0;
+                var fundMP = fundEntryIdx >= 0 ? fundSched[fundEntryIdx].payment : 0;
+                var commMP = commEntryIdx >= 0 ? commSched[commEntryIdx].payment : 0;
+                var fundMonthlyP = fundEntryIdx >= 0 ? fundSched[fundEntryIdx].principal : 0;
+                var commMonthlyP = commEntryIdx >= 0 ? commSched[commEntryIdx].principal : 0;
+
+                // 预计算每个 x 对应的商贷所需金额，每个 y 对应的公积金所需金额
+                // commCost[x] = 缩短 x 月商贷所需提前还款金额
+                var commCost = [], fundCost = [];
+                for (var x = 0; x <= commOldMonths; x++) {
+                    var targetN = commOldMonths - x;
+                    if (targetN <= 0) {
+                        // 缩短全部剩余期数 = 还清商贷
+                        commCost[x] = commRem;
+                    } else if (method === 'equal_installment') {
+                        var denom = 1 - Math.pow(1 + commR, -targetN);
+                        var reqRem = denom > 0 ? commMP * denom / commR : 0;
+                        commCost[x] = Math.max(0, commRem - reqRem);
+                    } else {
+                        var reqRem2 = commMonthlyP * targetN;
+                        commCost[x] = Math.max(0, commRem - reqRem2);
+                    }
+                    // 超出剩余本金则无效
+                    if (commCost[x] > commRem + 1) commCost[x] = -1;
+                    // 跳过 x=0（不缩短）
+                    if (x === 0) commCost[x] = -1;
+                }
+                for (var y = 0; y <= fundOldMonths; y++) {
+                    var targetNF = fundOldMonths - y;
+                    if (targetNF <= 0) {
+                        fundCost[y] = fundRem;
+                    } else if (method === 'equal_installment') {
+                        var denomF = 1 - Math.pow(1 + fundR, -targetNF);
+                        var reqRemF = denomF > 0 ? fundMP * denomF / fundR : 0;
+                        fundCost[y] = Math.max(0, fundRem - reqRemF);
+                    } else {
+                        var reqRemF2 = fundMonthlyP * targetNF;
+                        fundCost[y] = Math.max(0, fundRem - reqRemF2);
+                    }
+                    if (fundCost[y] > fundRem + 1) fundCost[y] = -1;
+                    if (y === 0) fundCost[y] = -1;
+                }
+
+                // 遍历 (x, y) 组合，筛选总金额在 ±1万 内的
+                var tolerance = 10000;
+                var candidates = [];
+                for (var cx = 1; cx < commCost.length; cx++) {
+                    if (commCost[cx] < 0) continue;
+                    for (var cy = 1; cy < fundCost.length; cy++) {
+                        if (fundCost[cy] < 0) continue;
+                        var totalCost = commCost[cx] + fundCost[cy];
+                        if (Math.abs(totalCost - totalPrepay) <= tolerance) {
+                            candidates.push({ x: cx, y: cy, fundAmt: fundCost[cy], commAmt: commCost[cx] });
+                        }
+                    }
+                }
+
+                // 如果没有候选，退化为仅缩短一种贷款的搜索
+                if (candidates.length === 0) {
+                    for (var cx2 = 1; cx2 < commCost.length; cx2++) {
+                        if (commCost[cx2] < 0) continue;
+                        if (Math.abs(commCost[cx2] - totalPrepay) <= tolerance) {
+                            candidates.push({ x: cx2, y: 0, fundAmt: 0, commAmt: commCost[cx2] });
+                        }
+                    }
+                    for (var cy2 = 1; cy2 < fundCost.length; cy2++) {
+                        if (fundCost[cy2] < 0) continue;
+                        if (Math.abs(fundCost[cy2] - totalPrepay) <= tolerance) {
+                            candidates.push({ x: 0, y: cy2, fundAmt: fundCost[cy2], commAmt: 0 });
+                        }
+                    }
+                }
+
+                // 对每个候选模拟完整还款计划，选总利息最低的
+                for (var ci = 0; ci < candidates.length; ci++) {
+                    var cand = candidates[ci];
+                    var candInterest = _simulateSplit(cand.fundAmt, cand.commAmt);
+                    if (candInterest < bestTotalInterest) {
+                        bestTotalInterest = candInterest;
+                        bestFundAmt = _r(cand.fundAmt);
+                        bestCommAmt = _r(cand.commAmt);
+                    }
+                }
+
+                // 兜底：如果仍然没有候选（极端情况），按利率优先分配
+                if (bestFundAmt === 0 && bestCommAmt === 0) {
+                    if (commercialRate >= fundRate) {
+                        bestCommAmt = Math.min(totalPrepay, commRem);
+                        bestFundAmt = Math.min(totalPrepay - bestCommAmt, fundRem);
+                    } else {
+                        bestFundAmt = Math.min(totalPrepay, fundRem);
+                        bestCommAmt = Math.min(totalPrepay - bestFundAmt, commRem);
+                    }
+                }
+            } else {
+                // "减少月供"策略：期数不变，优先还利率高的贷款以最大程度节省利息
+                if (commercialRate >= fundRate) {
+                    bestCommAmt = Math.min(totalPrepay, commRem);
+                    bestFundAmt = Math.min(totalPrepay - bestCommAmt, fundRem);
+                } else {
+                    bestFundAmt = Math.min(totalPrepay, fundRem);
+                    bestCommAmt = Math.min(totalPrepay - bestFundAmt, commRem);
+                }
+            }
+
+            // Apply the optimal split
+            if (bestFundAmt > 0) {
+                fundPrepays.push({ date: sp.date, amount: bestFundAmt, strategy: sp.strategy, target: 'fund' });
+            }
+            if (bestCommAmt > 0) {
+                commPrepays.push({ date: sp.date, amount: bestCommAmt, strategy: sp.strategy, target: 'commercial' });
+            }
+
+            // Store optimal split for detail display
+            sp._smartFundAmt = bestFundAmt;
+            sp._smartCommAmt = bestCommAmt;
+        }
+
+        var fundResult = applyPrepayments(fundSched, fundPrepays, fundPrincipal, fundRate, method);
+        var commResult = applyPrepayments(commSched, commPrepays, commercialPrincipal, commercialRate, method);
+        var maxLen = Math.max(fundResult.modifiedSchedule.length, commResult.modifiedSchedule.length);
+        var merged = [];
+        for (var mi = 0; mi < maxLen; mi++) {
+            var fe2 = mi < fundResult.modifiedSchedule.length ? fundResult.modifiedSchedule[mi] : null;
+            var ce2 = mi < commResult.modifiedSchedule.length ? commResult.modifiedSchedule[mi] : null;
+            merged.push({
+                month: mi + 1, date: fe2 ? fe2.date : (ce2 ? ce2.date : ''),
+                payment: _r((fe2 ? fe2.payment : 0) + (ce2 ? ce2.payment : 0)),
+                principal: _r((fe2 ? fe2.principal : 0) + (ce2 ? ce2.principal : 0)),
+                interest: _r((fe2 ? fe2.interest : 0) + (ce2 ? ce2.interest : 0)),
+                remainingPrincipal: _r((fe2 ? fe2.remainingPrincipal : 0) + (ce2 ? ce2.remainingPrincipal : 0)),
+                isPrepayment: (fe2 && fe2.isPrepayment) || (ce2 && ce2.isPrepayment),
+                prepaymentAmount: _r((fe2 ? fe2.prepaymentAmount : 0) + (ce2 ? ce2.prepaymentAmount : 0)),
+                note: [fe2 && fe2.note ? '公积金: ' + fe2.note : '', ce2 && ce2.note ? '商业: ' + ce2.note : ''].filter(function (s) { return s; }).join('; '),
+                fundPayment: fe2 ? fe2.payment : 0, fundPrincipal: fe2 ? fe2.principal : 0, fundInterest: fe2 ? fe2.interest : 0, fundRemaining: fe2 ? fe2.remainingPrincipal : 0,
+                commercialPayment: ce2 ? ce2.payment : 0, commercialPrincipalPart: ce2 ? ce2.principal : 0, commercialInterest: ce2 ? ce2.interest : 0, commercialRemaining: ce2 ? ce2.remainingPrincipal : 0
+            });
+        }
+        var summary = _buildSummary(combinedSchedule, merged);
+        // Add per-loan breakdown for combined loan summary display
+        var fundTotalInterest = 0, commTotalInterest = 0;
+        for (var fi2 = 0; fi2 < fundResult.modifiedSchedule.length; fi2++) {
+            fundTotalInterest += fundResult.modifiedSchedule[fi2].interest;
+        }
+        for (var ci2 = 0; ci2 < commResult.modifiedSchedule.length; ci2++) {
+            commTotalInterest += commResult.modifiedSchedule[ci2].interest;
+        }
+        summary.fundMonths = fundResult.modifiedSchedule.length;
+        summary.commercialMonths = commResult.modifiedSchedule.length;
+        summary.fundTotalInterest = _r(fundTotalInterest);
+        summary.commercialTotalInterest = _r(commTotalInterest);
+        summary.originalFundMonths = combinedSchedule.length;
+        summary.originalCommercialMonths = combinedSchedule.length;
+
+        // Build merged per-prepayment details
+        var mergedPrepayDetails = [];
+        var fundDetails = fundResult.summary.perPrepayDetails || [];
+        var commDetails = commResult.summary.perPrepayDetails || [];
+
+        for (var pi2 = 0; pi2 < prepayments.length; pi2++) {
+            var origPrepay = prepayments[pi2];
+            var detail = {
+                index: pi2 + 1,
+                date: origPrepay.date,
+                amount: origPrepay.amount,
+                strategy: origPrepay.strategy === 'shorten_term' ? '缩短年限' : '减少月供',
+                target: origPrepay.target === 'fund' ? '公积金' : (origPrepay.target === 'commercial' ? '商业贷款' : (origPrepay.target === 'smart' ? '智能分配' : '全部')),
+                fundAmount: origPrepay._smartFundAmt || 0,
+                commAmount: origPrepay._smartCommAmt || 0,
+                savedInterest: 0,
+                monthsReduced: 0,
+                fundMonthsReduced: 0,
+                commMonthsReduced: 0
+            };
+
+            if (origPrepay.target === 'fund') {
+                detail.fundAmount = origPrepay.amount;
+                for (var fd = 0; fd < fundDetails.length; fd++) {
+                    if (fundDetails[fd].date === origPrepay.date) {
+                        detail.savedInterest = fundDetails[fd].savedInterest;
+                        detail.monthsReduced = fundDetails[fd].monthsReduced;
+                        detail.fundMonthsReduced = fundDetails[fd].monthsReduced;
+                        break;
+                    }
+                }
+            } else if (origPrepay.target === 'commercial') {
+                detail.commAmount = origPrepay.amount;
+                for (var cd = 0; cd < commDetails.length; cd++) {
+                    if (commDetails[cd].date === origPrepay.date) {
+                        detail.savedInterest = commDetails[cd].savedInterest;
+                        detail.monthsReduced = commDetails[cd].monthsReduced;
+                        detail.commMonthsReduced = commDetails[cd].monthsReduced;
+                        break;
+                    }
+                }
+            } else {
+                // Target "all" or "smart" - sum fund and commercial savings
+                for (var fd2 = 0; fd2 < fundDetails.length; fd2++) {
+                    if (fundDetails[fd2].date === origPrepay.date || fundDetails[fd2].date === origPrepay.date.substring(0, 7)) {
+                        detail.savedInterest = _r(detail.savedInterest + fundDetails[fd2].savedInterest);
+                        detail.fundMonthsReduced = fundDetails[fd2].monthsReduced;
+                        detail.fundAmount = fundDetails[fd2].amount;
+                    }
+                }
+                for (var cd2 = 0; cd2 < commDetails.length; cd2++) {
+                    if (commDetails[cd2].date === origPrepay.date || commDetails[cd2].date === origPrepay.date.substring(0, 7)) {
+                        detail.savedInterest = _r(detail.savedInterest + commDetails[cd2].savedInterest);
+                        detail.commMonthsReduced = commDetails[cd2].monthsReduced;
+                        detail.commAmount = commDetails[cd2].amount;
+                    }
+                }
+                detail.monthsReduced = Math.max(detail.fundMonthsReduced, detail.commMonthsReduced);
+                if (origPrepay.strategy !== 'shorten_term') {
+                    detail.monthsReduced = 0;
+                    detail.fundMonthsReduced = 0;
+                    detail.commMonthsReduced = 0;
+                }
+            }
+
+            if (detail.savedInterest > 0 || detail.amount > 0) {
+                mergedPrepayDetails.push(detail);
+            }
+        }
+
+        summary.perPrepayDetails = mergedPrepayDetails;
+
+        return { modifiedSchedule: merged, summary: summary };
+    }
+
+    function _getRemainingAt(schedule, date) {
+        for (var i = 0; i < schedule.length; i++) {
+            if (schedule[i].date === date) { return schedule[i].remainingPrincipal; }
+        }
+        var ym = date.substring(0, 7);
+        for (var j = 0; j < schedule.length; j++) {
+            if (schedule[j].date.substring(0, 7) === ym) { return schedule[j].remainingPrincipal; }
+        }
+        return 0;
+    }
+
+    // getSummary
+    function getSummary(originalSchedule, modifiedSchedule) {
+        return _buildSummary(originalSchedule, modifiedSchedule);
+    }
+
+    function _buildSummary(originalSchedule, modifiedSchedule) {
+        var origPayment = 0, origInterest = 0, origPrincipal = 0;
+        for (var i = 0; i < originalSchedule.length; i++) {
+            origPayment = _r(origPayment + originalSchedule[i].payment + originalSchedule[i].prepaymentAmount);
+            origInterest = _r(origInterest + originalSchedule[i].interest);
+            origPrincipal = _r(origPrincipal + originalSchedule[i].principal);
+        }
+        var newPayment = 0, newInterest = 0, newPrincipal = 0;
+        var prepayEvents = [];
+        for (var j = 0; j < modifiedSchedule.length; j++) {
+            var e = modifiedSchedule[j];
+            newPayment = _r(newPayment + e.payment + e.prepaymentAmount);
+            newInterest = _r(newInterest + e.interest);
+            newPrincipal = _r(newPrincipal + e.principal);
+            if (e.isPrepayment && e.prepaymentAmount > 0) {
+                prepayEvents.push({ date: e.date, amount: e.prepaymentAmount, remainingPrincipalAfter: e.remainingPrincipal });
+            }
+        }
+        return {
+            originalTotalPayment: origPayment, originalTotalInterest: origInterest, originalTotalPrincipal: origPrincipal,
+            newTotalPayment: newPayment, newTotalInterest: newInterest, newTotalPrincipal: newPrincipal,
+            savedPayment: _r(origPayment - newPayment), savedInterest: _r(origInterest - newInterest),
+            savedPercentage: origInterest > 0 ? _r((origInterest - newInterest) / origInterest * 100) : 0,
+            originalMonths: originalSchedule.length, newMonths: modifiedSchedule.length,
+            savedMonths: originalSchedule.length - modifiedSchedule.length,
+            prepaymentEvents: prepayEvents
+        };
+    }
+
+    var MortgageCalc = {
+        calcEqualInstallment: calcEqualInstallment,
+        calcEqualPrincipal: calcEqualPrincipal,
+        generateAmortizationSchedule: generateAmortizationSchedule,
+        applyPrepayments: applyPrepayments,
+        calcCombinedLoan: calcCombinedLoan,
+        applyCombinedPrepayments: applyCombinedPrepayments,
+        getSummary: getSummary
+    };
+
+    // ===========================================================================
+    // APPLICATION CODE
+    // ===========================================================================
+
+    // ---- Module 1: State Manager ----
+
+    var AppState = {
+        loanType: 'commercial',
+        singleAmount: 0,
+        fundAmount: 0,
+        commercialAmount: 0,
+        annualRate: 4.2,
+        fundRate: 2.85,
+        commercialRate: 4.2,
+        loanYears: 30,
+        repaymentMethod: 'equal_installment',
+        startDate: '',
+        paymentDay: 15,
+        prepayments: [],
+        originalSchedule: null,
+        modifiedSchedule: null,
+        summary: null
+    };
+
+    var prepaymentCounter = 0;
+
+    function _formatWan(val) {
+        if (Math.abs(val) >= 10000) {
+            return '¥' + (val / 10000).toFixed(2) + '万';
+        }
+        return '¥' + _formatNumber(val, 2);
+    }
+
+    function _formatNumber(num, decimals) {
+        if (num === null || num === undefined || isNaN(num)) return '--';
+        var parts = Number(num).toFixed(decimals).split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    }
+
+    function updateStateFromForm() {
+        var loanTypeEl = document.querySelector('input[name="loan-type"]:checked');
+        AppState.loanType = loanTypeEl ? loanTypeEl.value : 'commercial';
+
+        var methodEl = document.querySelector('input[name="repayment-method"]:checked');
+        AppState.repaymentMethod = methodEl ? methodEl.value : 'equal_installment';
+
+        AppState.loanYears = parseInt(document.getElementById('loan-years').value, 10) || 30;
+        AppState.startDate = document.getElementById('start-date').value;
+        AppState.paymentDay = parseInt(document.getElementById('payment-day').value, 10) || 15;
+
+        if (AppState.loanType === 'combined') {
+            AppState.fundAmount = parseFloat(document.getElementById('fund-amount').value) || 0;
+            AppState.commercialAmount = parseFloat(document.getElementById('commercial-amount').value) || 0;
+            AppState.fundRate = parseFloat(document.getElementById('fund-rate').value) || 0;
+            AppState.commercialRate = parseFloat(document.getElementById('commercial-rate').value) || 0;
+        } else {
+            AppState.singleAmount = parseFloat(document.getElementById('loan-amount').value) || 0;
+            AppState.annualRate = parseFloat(document.getElementById('annual-rate').value) || 0;
+        }
+
+        // Read prepayments from UI — skip empty/incomplete records
+        AppState.prepayments = [];
+        var records = document.querySelectorAll('.prepayment-record');
+        for (var i = 0; i < records.length; i++) {
+            var rec = records[i];
+            var dateVal = rec.querySelector('.prepay-date').value;
+            var amountVal = parseFloat(rec.querySelector('.prepay-amount').value) || 0;
+            // Skip records that have no date or no amount (empty placeholders)
+            if (!dateVal || amountVal <= 0) continue;
+            var strategyChecked = rec.querySelector('.prepay-strategy:checked');
+            var strategyVal = strategyChecked ? strategyChecked.value : 'shorten_term';
+            var targetSel = rec.querySelector('.prepay-target');
+            var targetVal = targetSel ? targetSel.value : 'all';
+            AppState.prepayments.push({
+                date: dateVal,
+                amount: amountVal * 10000, // 万元 → 元
+                strategy: strategyVal,
+                target: targetVal
+            });
+        }
+    }
+
+    function toggleLoanTypeFields() {
+        var loanType = AppState.loanType;
+        var singleFields = document.getElementById('single-fields');
+        var combinedFields = document.getElementById('combined-fields');
+
+        if (loanType === 'combined') {
+            singleFields.classList.add('hidden');
+            combinedFields.classList.remove('hidden');
+        } else {
+            singleFields.classList.remove('hidden');
+            combinedFields.classList.add('hidden');
+        }
+
+        // Update prepayment target dropdowns visibility
+        var targetSelects = document.querySelectorAll('.prepay-target-group');
+        for (var i = 0; i < targetSelects.length; i++) {
+            if (loanType === 'combined') {
+                targetSelects[i].classList.remove('hidden');
+            } else {
+                targetSelects[i].classList.add('hidden');
+            }
+        }
+    }
+
+    function setDefaultRates() {
+        var loanType = AppState.loanType;
+        if (loanType === 'fund') {
+            document.getElementById('annual-rate').value = '2.85';
+        } else if (loanType === 'commercial') {
+            document.getElementById('annual-rate').value = '4.2';
+        } else {
+            document.getElementById('fund-rate').value = '2.85';
+            document.getElementById('commercial-rate').value = '4.2';
+        }
+    }
+
+    function addPrepayment() {
+        prepaymentCounter++;
+        var isCombined = AppState.loanType === 'combined';
+        var targetHtml = isCombined ?
+            '<div class="form-group prepay-target-group">' +
+                '<label class="form-label">还款目标</label>' +
+                '<select class="form-select prepay-target">' +
+                    '<option value="smart">智能分配（最省利息）</option>' +
+                    '<option value="all">全部（按比例分配）</option>' +
+                    '<option value="fund">仅公积金</option>' +
+                    '<option value="commercial">仅商业贷款</option>' +
+                '</select>' +
+            '</div>' :
+            '<div class="form-group prepay-target-group hidden">' +
+                '<select class="form-select prepay-target" style="display:none;">' +
+                    '<option value="all" selected>全部</option>' +
+                '</select>' +
+            '</div>';
+
+        var html =
+            '<div class="prepayment-record" data-index="' + prepaymentCounter + '">' +
+                '<div class="record-header">' +
+                    '<span class="record-title">提前还款 #' + prepaymentCounter + '</span>' +
+                    '<button type="button" class="btn-delete-prepayment" data-index="' + prepaymentCounter + '" title="删除">✕</button>' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label class="form-label">还款日期</label>' +
+                    '<input type="date" class="form-input form-date prepay-date">' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label class="form-label">提前还款金额（万元）</label>' +
+                    '<input type="number" class="form-input prepay-amount" placeholder="例如: 20" step="0.01" min="0">' +
+                '</div>' +
+                '<div class="form-group">' +
+                    '<label class="form-label">还款策略</label>' +
+                    '<div class="radio-group">' +
+                        '<span class="radio-item">' +
+                            '<input type="radio" name="prepay-strategy-' + prepaymentCounter + '" class="prepay-strategy" value="shorten_term" checked>' +
+                            '<label>缩短年限</label>' +
+                        '</span>' +
+                        '<span class="radio-item">' +
+                            '<input type="radio" name="prepay-strategy-' + prepaymentCounter + '" class="prepay-strategy" value="reduce_payment">' +
+                            '<label>减少月供</label>' +
+                        '</span>' +
+                    '</div>' +
+                '</div>' +
+                targetHtml +
+            '</div>';
+
+        var list = document.getElementById('prepayment-list');
+        var temp = document.createElement('div');
+        temp.innerHTML = html;
+        list.appendChild(temp.firstElementChild);
+    }
+
+    function removePrepayment(idx) {
+        var record = document.querySelector('.prepayment-record[data-index="' + idx + '"]');
+        if (record) {
+            record.classList.add('removing');
+            setTimeout(function () {
+                if (record.parentNode) { record.parentNode.removeChild(record); }
+            }, 250);
+        }
+    }
+
+    // ---- Module 2: Validation ----
+
+    function clearErrors() {
+        var errors = document.querySelectorAll('.form-error');
+        for (var i = 0; i < errors.length; i++) {
+            errors[i].classList.remove('visible');
+            errors[i].textContent = '';
+        }
+        var inputs = document.querySelectorAll('.input-error');
+        for (var j = 0; j < inputs.length; j++) {
+            inputs[j].classList.remove('input-error');
+        }
+    }
+
+    function showError(inputId, errorId, msg) {
+        var input = document.getElementById(inputId);
+        var errEl = document.getElementById(errorId);
+        if (input) { input.classList.add('input-error'); }
+        if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.add('visible');
+        }
+    }
+
+    function validateForm() {
+        clearErrors();
+        var valid = true;
+        var failReasons = [];
+        updateStateFromForm();
+
+        if (AppState.loanType === 'combined') {
+            if (AppState.fundAmount <= 0) {
+                showError('fund-amount', 'error-fund-amount', '请输入有效的公积金贷款金额');
+                failReasons.push('公积金金额<=0');
+                valid = false;
+            }
+            if (AppState.commercialAmount <= 0) {
+                showError('commercial-amount', 'error-commercial-amount', '请输入有效的商业贷款金额');
+                failReasons.push('商业贷款金额<=0');
+                valid = false;
+            }
+            if (AppState.fundRate <= 0 || AppState.fundRate >= 20) {
+                showError('fund-rate', 'error-fund-rate', '请输入有效的年利率 (0-20%)');
+                failReasons.push('公积金利率无效');
+                valid = false;
+            }
+            if (AppState.commercialRate <= 0 || AppState.commercialRate >= 20) {
+                showError('commercial-rate', 'error-commercial-rate', '请输入有效的年利率 (0-20%)');
+                failReasons.push('商业贷款利率无效');
+                valid = false;
+            }
+        } else {
+            if (AppState.singleAmount <= 0) {
+                showError('loan-amount', 'error-loan-amount', '请输入有效的贷款金额');
+                failReasons.push('贷款金额<=0');
+                valid = false;
+            }
+            if (AppState.annualRate <= 0 || AppState.annualRate >= 20) {
+                showError('annual-rate', 'error-annual-rate', '请输入有效的年利率 (0-20%)');
+                failReasons.push('年利率无效');
+                valid = false;
+            }
+        }
+
+        if (!AppState.startDate) {
+            showError('start-date', 'error-start-date', '请选择开始还款日期');
+            failReasons.push('未选择开始日期');
+            valid = false;
+        }
+
+        if (AppState.loanYears <= 0 || AppState.loanYears > 30) {
+            failReasons.push('贷款年限无效');
+            valid = false;
+        }
+
+        // Validate prepayments (only non-empty ones)
+        for (var i = 0; i < AppState.prepayments.length; i++) {
+            var p = AppState.prepayments[i];
+            // Skip completely empty records
+            if (!p.date && p.amount <= 0) continue;
+            if (!p.date) {
+                failReasons.push('提前还款#' + (i+1) + ': 未选日期');
+                valid = false;
+            }
+            if (p.amount <= 0) {
+                failReasons.push('提前还款#' + (i+1) + ': 金额<=0');
+                valid = false;
+            }
+            if (p.date && AppState.startDate && p.date <= AppState.startDate) {
+                failReasons.push('提前还款#' + (i+1) + ': 日期早于开始日期');
+                valid = false;
+            }
+        }
+
+        if (!valid) {
+            console.warn('[validateForm] 验证失败:', failReasons.join(', '));
+        }
+
+        return valid;
+    }
+
+    // ---- Module 3: Calculation Controller ----
+
+    var _resultsShown = false;
+
+    function _showCalcError(msg, detail) {
+        var banner = document.getElementById('calc-error-banner');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'calc-error-banner';
+            banner.style.cssText = 'margin:16px 0;padding:16px 20px;background:#fef2f2;border:1px solid #fca5a5;border-radius:12px;color:#991b1b;font-size:14px;line-height:1.6;';
+            var resultsSection = document.getElementById('results-section');
+            resultsSection.parentNode.insertBefore(banner, resultsSection);
+        }
+        banner.innerHTML = '<strong>⚠️ 计算出错</strong><br>' + msg +
+            (detail ? '<br><details style="margin-top:8px;cursor:pointer"><summary>错误详情（请截图反馈）</summary><pre style="margin-top:4px;padding:8px;background:#fff;border-radius:6px;font-size:12px;white-space:pre-wrap;word-break:break-all;">' + detail.replace(/</g, '&lt;') + '</pre></details>' : '');
+        banner.style.display = 'block';
+    }
+
+    function _hideCalcError() {
+        var banner = document.getElementById('calc-error-banner');
+        if (banner) banner.style.display = 'none';
+    }
+
+    function calculate() {
+        _hideCalcError();
+        if (!validateForm()) return;
+
+        var calcError = null;
+
+        try {
+            updateStateFromForm();
+
+            var totalMonths = AppState.loanYears * 12;
+            var method = AppState.repaymentMethod;
+            var startDate = AppState.startDate;
+            var paymentDay = AppState.paymentDay;
+            var originalSchedule, result;
+
+            if (AppState.loanType === 'combined') {
+                var fundPrincipal = AppState.fundAmount * 10000;
+                var commPrincipal = AppState.commercialAmount * 10000;
+                var combined = MortgageCalc.calcCombinedLoan(
+                    fundPrincipal, AppState.fundRate,
+                    commPrincipal, AppState.commercialRate,
+                    totalMonths, method, startDate, paymentDay
+                );
+                originalSchedule = combined.combinedSchedule;
+
+                if (AppState.prepayments.length > 0) {
+                    result = MortgageCalc.applyCombinedPrepayments(
+                        originalSchedule, AppState.prepayments,
+                        fundPrincipal, AppState.fundRate,
+                        commPrincipal, AppState.commercialRate,
+                        totalMonths, method, startDate, paymentDay
+                    );
+                } else {
+                    result = { modifiedSchedule: originalSchedule.slice(), summary: MortgageCalc.getSummary(originalSchedule, originalSchedule) };
+                }
+            } else {
+                var principal = AppState.singleAmount * 10000;
+                var rate = AppState.annualRate;
+                originalSchedule = MortgageCalc.generateAmortizationSchedule(
+                    principal, rate, totalMonths, method, startDate, paymentDay
+                );
+
+                if (AppState.prepayments.length > 0) {
+                    result = MortgageCalc.applyPrepayments(
+                        originalSchedule, AppState.prepayments,
+                        principal, rate, method
+                    );
+                } else {
+                    result = { modifiedSchedule: originalSchedule.slice(), summary: MortgageCalc.getSummary(originalSchedule, originalSchedule) };
+                }
+            }
+
+            AppState.originalSchedule = originalSchedule;
+            AppState.modifiedSchedule = result.modifiedSchedule;
+            AppState.summary = result.summary;
+        } catch (e) {
+            calcError = e;
+            console.error('[calculate] 核心计算异常:', e.message, e.stack);
+        }
+
+        // Rendering - each step wrapped independently so one failure doesn't block the next
+        if (!calcError) {
+            try { updateSummaryCards(AppState.summary); } catch (e) { console.error('[calculate] 汇总卡片异常:', e.message); }
+            try { renderPrepayDetails(AppState.summary); } catch (e) { console.error('[calculate] 提前还款明细异常:', e.message); }
+            try { renderAllCharts(AppState.originalSchedule, AppState.modifiedSchedule, AppState.summary); } catch (e) { console.error('[calculate] 图表渲染异常:', e.message); }
+            try { renderDetailTable(AppState.originalSchedule, 'original'); } catch (e) { console.error('[calculate] 明细表异常:', e.message); }
+        }
+
+        // ALWAYS show results section - even on error so user can see the error banner
+        showResults();
+        saveFormState();
+
+        if (calcError) {
+            _showCalcError(
+                '计算过程中出现错误，请检查输入数据是否合理（例如提前还款日期是否在还款期内）。',
+                calcError.message + '\n\n' + (calcError.stack || '')
+            );
+        }
+    }
+
+    function renderPrepayDetails(summary) {
+        var container = document.getElementById('prepay-details-content');
+        if (!container) return;
+        container.innerHTML = '';
+
+        var details = summary.perPrepayDetails;
+        if (!details || details.length === 0) {
+            document.getElementById('prepay-details-section').classList.remove('visible');
+            return;
+        }
+
+        document.getElementById('prepay-details-section').classList.add('visible');
+
+        for (var i = 0; i < details.length; i++) {
+            var d = details[i];
+            var card = document.createElement('div');
+            card.className = 'prepay-detail-card';
+
+            var monthsReducedHtml = '';
+            if (d.strategy === '缩短年限' && d.monthsReduced > 0) {
+                var hasFundReduced = d.fundMonthsReduced && d.fundMonthsReduced > 0;
+                var hasCommReduced = d.commMonthsReduced && d.commMonthsReduced > 0;
+                if (hasFundReduced && hasCommReduced) {
+                    monthsReducedHtml = ' <span class="detail-label">减少</span> <span class="detail-value" style="color:#3b82f6">公积金 ' + d.fundMonthsReduced + ' 月</span> <span class="detail-value" style="color:#f97316">商贷 ' + d.commMonthsReduced + ' 月</span>';
+                } else {
+                    monthsReducedHtml = ' <span class="detail-label">减少</span> <span class="detail-value">' + d.monthsReduced + ' 个月</span>';
+                }
+            }
+
+            // Show fund/commercial split if available
+            var splitHtml = '';
+            if (d.fundAmount > 0 || d.commAmount > 0) {
+                if (d.fundAmount > 0) {
+                    splitHtml += ' <span class="detail-label" style="color:#3b82f6">公积金</span> <span class="detail-value">' + _formatWan(d.fundAmount) + '</span>';
+                }
+                if (d.commAmount > 0) {
+                    splitHtml += ' <span class="detail-label" style="color:#f97316">商贷</span> <span class="detail-value">' + _formatWan(d.commAmount) + '</span>';
+                }
+            }
+
+            card.innerHTML =
+                '<div class="prepay-detail-index">' + (i + 1) + '</div>' +
+                '<div class="prepay-detail-info">' +
+                    '<span class="detail-label">日期</span> <span class="detail-value">' + d.date + '</span>' +
+                    '<span class="detail-label">类型</span> <span class="detail-value">' + d.target + '</span>' +
+                    '<span class="detail-label">金额</span> <span class="detail-value">' + _formatWan(d.amount) + '</span>' +
+                    '<span class="detail-label">策略</span> <span class="detail-value">' + d.strategy + '</span>' +
+                    monthsReducedHtml + splitHtml +
+                '</div>' +
+                '<div class="prepay-detail-saved">' +
+                    '<div class="saved-amount">-' + _formatWan(d.savedInterest) + '</div>' +
+                    '<div class="saved-label">节省利息</div>' +
+                '</div>';
+
+            container.appendChild(card);
+        }
+    }
+
+    function showResults() {
+        _resultsShown = true;
+        document.getElementById('results-section').classList.add('visible');
+        document.getElementById('charts-section').classList.add('visible');
+        document.getElementById('table-section').classList.add('visible');
+
+        // Set modified tab disabled if no prepayments
+        var tabModified = document.getElementById('tab-modified');
+        if (AppState.prepayments.length === 0) {
+            tabModified.disabled = true;
+            tabModified.style.opacity = '0.5';
+        } else {
+            tabModified.disabled = false;
+            tabModified.style.opacity = '1';
+        }
+
+        setTimeout(function () {
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    // ---- Module 4: Summary Cards Updater ----
+
+    function animateValue(el, start, end, duration, formatter) {
+        var range = end - start;
+        var startTime = null;
+        function step(timestamp) {
+            if (!startTime) { startTime = timestamp; }
+            var progress = Math.min((timestamp - startTime) / duration, 1);
+            var eased = 1 - Math.pow(1 - progress, 3); // ease out cubic
+            var current = start + range * eased;
+            el.textContent = formatter(current);
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    function updateSummaryCards(summary) {
+        var elOrigInterest = document.getElementById('summary-original-interest');
+        var elNewInterest = document.getElementById('summary-new-interest');
+        var elSavedInterest = document.getElementById('summary-saved-interest');
+        var elSavedPct = document.getElementById('summary-saved-percentage');
+        var elOrigMonths = document.getElementById('summary-original-months');
+        var elNewMonths = document.getElementById('summary-new-months');
+        var elSavedMonths = document.getElementById('summary-saved-months');
+
+        animateValue(elOrigInterest, 0, summary.originalTotalInterest, 800, function (v) { return _formatWan(v); });
+        animateValue(elNewInterest, 0, summary.newTotalInterest, 800, function (v) { return _formatWan(v); });
+        animateValue(elSavedInterest, 0, summary.savedInterest, 1000, function (v) { return _formatWan(v); });
+        animateValue(elSavedPct, 0, summary.savedPercentage, 800, function (v) { return v.toFixed(1) + '%'; });
+
+        var origM = summary.originalMonths || summary.originalTotalMonths || 0;
+        var newM = summary.newMonths || summary.newTotalMonths || 0;
+        var savedM = summary.savedMonths || (origM - newM);
+
+        if (AppState.loanType === 'combined' && summary.fundMonths !== undefined) {
+            // Combined loan: show per-loan breakdown
+            var origFM = summary.originalFundMonths || origM;
+            var origCM = summary.originalCommercialMonths || origM;
+            elOrigMonths.textContent = '\u516C\u79EF\u91D1 ' + origFM + ' \u6708 / \u5546\u4E1A ' + origCM + ' \u6708';
+            elNewMonths.textContent = '\u516C\u79EF\u91D1 ' + summary.fundMonths + ' \u6708 / \u5546\u4E1A ' + summary.commercialMonths + ' \u6708';
+            var commSavedM = origCM - summary.commercialMonths;
+            var fundSavedM = origFM - summary.fundMonths;
+            var parts = [];
+            if (commSavedM > 0) { parts.push('\u5546\u8D37\u63D0\u524D ' + commSavedM + ' \u6708\u8FD8\u6E05'); }
+            if (fundSavedM > 0) { parts.push('\u516C\u79EF\u91D1\u63D0\u524D ' + fundSavedM + ' \u6708\u8FD8\u6E05'); }
+            if (parts.length > 0) {
+                elSavedMonths.textContent = parts.join('\uFF0C');
+            } else {
+                elSavedMonths.textContent = '\u671F\u9650\u4E0D\u53D8';
+            }
+        } else {
+            elOrigMonths.textContent = '\u8FD8\u6B3E ' + origM + ' \u6708';
+            elNewMonths.textContent = '\u8FD8\u6B3E ' + newM + ' \u6708';
+            if (savedM > 0) {
+                elSavedMonths.textContent = '\u63D0\u524D ' + savedM + ' \u6708\u8FD8\u6E05';
+            } else {
+                elSavedMonths.textContent = '\u671F\u9650\u4E0D\u53D8';
+            }
+        }
+    }
+
+    // ---- Module 5: Native Canvas Chart Renderer ----
+
+    var _tooltip = null;
+    var _resizeTimer = null;
+
+    function _initTooltip() {
+        if (_tooltip) return;
+        _tooltip = document.createElement('div');
+        _tooltip.style.cssText = 'position:fixed;padding:8px 12px;background:rgba(0,0,0,0.8);color:#fff;font-size:12px;border-radius:6px;pointer-events:none;z-index:1000;white-space:nowrap;display:none;line-height:1.6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+        document.body.appendChild(_tooltip);
+    }
+
+    function _showTooltip(x, y, html) {
+        if (!_tooltip) _initTooltip();
+        _tooltip.innerHTML = html;
+        _tooltip.style.display = 'block';
+        var tw = _tooltip.offsetWidth;
+        var th = _tooltip.offsetHeight;
+        if (x + tw + 16 > window.innerWidth) x = x - tw - 16;
+        if (y + th + 16 > window.innerHeight) y = y - th;
+        _tooltip.style.left = (x + 12) + 'px';
+        _tooltip.style.top = (y - 10) + 'px';
+    }
+
+    function _hideTooltip() {
+        if (_tooltip) _tooltip.style.display = 'none';
+    }
+
+    function _setupCanvas(containerId) {
+        var container = document.getElementById(containerId);
+        if (!container) return null;
+        var oldCanvas = container.querySelector('canvas');
+        if (oldCanvas) container.removeChild(oldCanvas);
+
+        var canvas = document.createElement('canvas');
+        var dpr = window.devicePixelRatio || 1;
+        var rect = container.getBoundingClientRect();
+        var w = rect.width || container.clientWidth || 400;
+        var h = rect.height || container.clientHeight || 300;
+        if (w < 100) w = 400;
+        if (h < 100) h = 300;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        canvas.style.display = 'block';
+        var ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        container.appendChild(canvas);
+        return { canvas: canvas, ctx: ctx, w: w, h: h };
+    }
+
+    function _niceScale(dMin, dMax, tickCount) {
+        if (dMin === dMax) { dMax = dMin + 1; }
+        var range = dMax - dMin;
+        var roughStep = range / tickCount;
+        var pow10 = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        var frac = roughStep / pow10;
+        var nice;
+        if (frac <= 1.5) nice = 1;
+        else if (frac <= 3) nice = 2;
+        else if (frac <= 7) nice = 5;
+        else nice = 10;
+        var step = nice * pow10;
+        var lo = Math.floor(dMin / step) * step;
+        var hi = Math.ceil(dMax / step) * step;
+        var ticks = [];
+        for (var v = lo; v <= hi + step * 0.5; v += step) {
+            ticks.push(Math.round(v * 1e10) / 1e10);
+        }
+        return { min: lo, max: hi, step: step, ticks: ticks };
+    }
+
+    function _fmtAxis(v) {
+        if (Math.abs(v) >= 100000000) return (v / 100000000).toFixed(1) + '亿';
+        if (Math.abs(v) >= 10000) return (v / 10000).toFixed(0) + '万';
+        if (v === 0) return '0';
+        return v.toFixed(0);
+    }
+
+    function _drawLegend(ctx, w, y, items) {
+        var font = '12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+        ctx.font = font;
+        var totalW = 0;
+        var widths = [];
+        for (var i = 0; i < items.length; i++) {
+            var tw = ctx.measureText(items[i].name).width + 28;
+            widths.push(tw);
+            totalW += tw;
+        }
+        var x = (w - totalW) / 2;
+        for (var i = 0; i < items.length; i++) {
+            ctx.fillStyle = items[i].color;
+            ctx.fillRect(x, y, 14, 14);
+            ctx.fillStyle = '#5f6368';
+            ctx.font = font;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(items[i].name, x + 18, y + 7);
+            x += widths[i];
+        }
+    }
+
+    function _downsample(data, maxPoints) {
+        if (data.length <= maxPoints) return data;
+        var step = data.length / maxPoints;
+        var result = [];
+        for (var i = 0; i < maxPoints; i++) {
+            var idx = Math.round(i * step);
+            result.push(data[Math.min(idx, data.length - 1)]);
+        }
+        if (result[result.length - 1] !== data[data.length - 1]) {
+            result.push(data[data.length - 1]);
+        }
+        return result;
+    }
+
+    function renderAllCharts(originalSchedule, modifiedSchedule, summary) {
+        try {
+            renderChartPrincipal(originalSchedule, modifiedSchedule, summary);
+            renderChartPie(originalSchedule, modifiedSchedule, summary);
+            renderChartInterest(originalSchedule, modifiedSchedule, summary);
+            renderChartOverview(summary);
+        } catch (e) { console.error('Chart render error:', e.message, e.stack); }
+    }
+
+    function renderChartPrincipal(originalSchedule, modifiedSchedule, summary) {
+        var s = _setupCanvas('chart-principal');
+        if (!s) return;
+        var ctx = s.ctx, w = s.w, h = s.h;
+        var m = { top: 25, right: 20, bottom: 45, left: 60 };
+        var pw = w - m.left - m.right;
+        var ph = h - m.top - m.bottom;
+        var font = '11px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+        var maxLen = Math.max(originalSchedule.length, modifiedSchedule.length);
+        var origData = [], modData = [];
+        for (var i = 0; i < maxLen; i++) {
+            origData.push(i < originalSchedule.length ? originalSchedule[i].remainingPrincipal : 0);
+            modData.push(i < modifiedSchedule.length ? modifiedSchedule[i].remainingPrincipal : 0);
+        }
+
+        var hasDiff = originalSchedule.length !== modifiedSchedule.length ||
+            origData.join(',') !== modData.join(',');
+
+        var yMax = 0;
+        for (var i = 0; i < origData.length; i++) {
+            if (origData[i] > yMax) yMax = origData[i];
+            if (hasDiff && modData[i] > yMax) yMax = modData[i];
+        }
+        var scale = _niceScale(0, yMax * 1.05, 6);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Y-axis grid + labels
+        ctx.font = font;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (var i = 0; i < scale.ticks.length; i++) {
+            var y = m.top + ph - (scale.ticks[i] - scale.min) / (scale.max - scale.min) * ph;
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(Math.round(m.left) + 0.5, Math.round(y) + 0.5);
+            ctx.lineTo(Math.round(m.left + pw) + 0.5, Math.round(y) + 0.5);
+            ctx.stroke();
+            ctx.fillStyle = '#80868b';
+            ctx.fillText(_fmtAxis(scale.ticks[i]), m.left - 6, y);
+        }
+
+        // X-axis labels
+        var xLabelCount = Math.min(10, maxLen);
+        var xStep = Math.max(1, Math.floor(maxLen / xLabelCount));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (var i = 0; i < maxLen; i += xStep) {
+            var x = m.left + (maxLen > 1 ? (i / (maxLen - 1)) * pw : pw / 2);
+            ctx.fillText((i + 1) + '月', x, m.top + ph + 6);
+        }
+
+        // Draw series
+        function drawSeries(data, color, fillColor) {
+            var ds = _downsample(data, 150);
+            var dsLen = ds.length;
+            // Area fill
+            if (fillColor) {
+                ctx.beginPath();
+                for (var j = 0; j < dsLen; j++) {
+                    var origIdx = Math.round(j / (dsLen - 1) * (data.length - 1));
+                    var px = m.left + (data.length > 1 ? (origIdx / (data.length - 1)) * pw : pw / 2);
+                    var val = ds[j] !== null ? ds[j] : 0;
+                    var py = m.top + ph - (val - scale.min) / (scale.max - scale.min) * ph;
+                    if (j === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                var lastIdx = data.length - 1;
+                ctx.lineTo(m.left + (lastIdx / (data.length - 1)) * pw, m.top + ph);
+                ctx.lineTo(m.left, m.top + ph);
+                ctx.closePath();
+                ctx.fillStyle = fillColor;
+                ctx.fill();
+            }
+            // Line
+            ctx.beginPath();
+            for (var j = 0; j < dsLen; j++) {
+                var origIdx = Math.round(j / (dsLen - 1) * (data.length - 1));
+                var px = m.left + (data.length > 1 ? (origIdx / (data.length - 1)) * pw : pw / 2);
+                var val = ds[j] !== null ? ds[j] : 0;
+                var py = m.top + ph - (val - scale.min) / (scale.max - scale.min) * ph;
+                if (j === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        drawSeries(origData, '#3b82f6', 'rgba(59,130,246,0.12)');
+        if (hasDiff) drawSeries(modData, '#10b981', 'rgba(16,185,129,0.12)');
+
+        // Prepayment vertical lines
+        var prepayEvents = summary.prepaymentEvents || [];
+        for (var j = 0; j < prepayEvents.length; j++) {
+            for (var k = 0; k < modifiedSchedule.length; k++) {
+                if (modifiedSchedule[k].date === prepayEvents[j].date && modifiedSchedule[k].isPrepayment) {
+                    var px = m.left + (k / (maxLen - 1)) * pw;
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.round(px) + 0.5, m.top);
+                    ctx.lineTo(Math.round(px) + 0.5, m.top + ph);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.font = '10px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText('提前还款', px, m.top - 2);
+                    break;
+                }
+            }
+        }
+
+        // Legend
+        var legendItems = [{ name: '原始方案', color: '#3b82f6' }];
+        if (hasDiff) legendItems.push({ name: '提前还款方案', color: '#10b981' });
+        _drawLegend(ctx, w, m.top + ph + 22, legendItems);
+
+        // Tooltip
+        _initTooltip();
+        s.canvas.onmousemove = function(e) {
+            var rect = s.canvas.getBoundingClientRect();
+            var mx = e.clientX - rect.left;
+            var my = e.clientY - rect.top;
+            if (mx < m.left || mx > m.left + pw || my < m.top || my > m.top + ph) {
+                _hideTooltip();
+                return;
+            }
+            var ratio = (mx - m.left) / pw;
+            var idx = Math.round(ratio * (maxLen - 1));
+            idx = Math.max(0, Math.min(idx, maxLen - 1));
+            var html = '<b>第' + (idx + 1) + '月</b><br>';
+            if (idx < originalSchedule.length) {
+                html += '<span style="color:#3b82f6">●</span> 原始: ¥' + _formatNumber(origData[idx], 0) + '<br>';
+            }
+            if (hasDiff && idx < modifiedSchedule.length) {
+                html += '<span style="color:#10b981">●</span> 提前还款: ¥' + _formatNumber(modData[idx], 0) + '<br>';
+            }
+            _showTooltip(e.clientX, e.clientY, html);
+        };
+        s.canvas.onmouseleave = function() { _hideTooltip(); };
+    }
+
+    function renderChartPie(originalSchedule, modifiedSchedule, summary) {
+        var s = _setupCanvas('chart-pie');
+        if (!s) return;
+        var ctx = s.ctx, w = s.w, h = s.h;
+        var font = '12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+        var smallFont = '11px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+        var origP = summary.originalTotalPrincipal;
+        var origI = summary.originalTotalInterest;
+        var newP = summary.newTotalPrincipal;
+        var newI = summary.newTotalInterest;
+        var hasDiff = summary.savedInterest > 0.01;
+
+        ctx.clearRect(0, 0, w, h);
+
+        function drawPie(cx, cy, outerR, innerR, principal, interest, colors, title) {
+            var total = principal + interest;
+            if (total <= 0) return;
+            var pRatio = principal / total;
+            var iRatio = interest / total;
+
+            var slices = [
+                { value: principal, ratio: pRatio, color: colors[0], name: '本金' },
+                { value: interest, ratio: iRatio, color: colors[1], name: '利息' }
+            ];
+
+            var startAngle = -Math.PI / 2;
+            for (var i = 0; i < slices.length; i++) {
+                var sliceAngle = slices[i].ratio * Math.PI * 2;
+                var endAngle = startAngle + sliceAngle;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, startAngle, endAngle);
+                ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = slices[i].color;
+                ctx.fill();
+
+                // Label
+                var midAngle = startAngle + sliceAngle / 2;
+                var labelR = outerR + 20;
+                var lx = cx + Math.cos(midAngle) * labelR;
+                var ly = cy + Math.sin(midAngle) * labelR;
+                ctx.fillStyle = '#333';
+                ctx.font = smallFont;
+                ctx.textAlign = lx > cx ? 'left' : 'right';
+                ctx.textBaseline = 'middle';
+                var pct = (slices[i].ratio * 100).toFixed(1) + '%';
+                var val = '¥' + _formatNumber(slices[i].value, 0);
+                ctx.fillText(slices[i].name, lx, ly - 8);
+                ctx.fillText(pct + ' ' + val, lx, ly + 8);
+
+                startAngle = endAngle;
+            }
+
+            // Title
+            ctx.font = font;
+            ctx.fillStyle = '#333';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(title, cx, 8);
+        }
+
+        var halfW = w / 2;
+        var pieR = Math.min(halfW, h) * 0.32;
+        var innerR = pieR * 0.6;
+
+        drawPie(halfW / 2, h / 2 + 10, pieR, innerR, origP, origI, ['#3b82f6', '#f97316'], '原始方案');
+
+        if (hasDiff) {
+            drawPie(halfW + halfW / 2, h / 2 + 10, pieR, innerR, newP, newI, ['#10b981', '#f59e0b'], '提前还款后');
+        }
+    }
+
+    function renderChartInterest(originalSchedule, modifiedSchedule, summary) {
+        var s = _setupCanvas('chart-interest');
+        if (!s) return;
+        var ctx = s.ctx, w = s.w, h = s.h;
+        var m = { top: 25, right: 20, bottom: 45, left: 60 };
+        var pw = w - m.left - m.right;
+        var ph = h - m.top - m.bottom;
+        var font = '11px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+        var maxLen = Math.max(originalSchedule.length, modifiedSchedule.length);
+        var origCum = [], modCum = [];
+        var origSum = 0, modSum = 0;
+        for (var i = 0; i < maxLen; i++) {
+            if (i < originalSchedule.length) { origSum += originalSchedule[i].interest; }
+            if (i < modifiedSchedule.length) { modSum += modifiedSchedule[i].interest; }
+            origCum.push(origSum);
+            modCum.push(i < modifiedSchedule.length ? modSum : 0);
+        }
+
+        var hasDiff = summary.savedInterest > 0.01;
+        var yMax = origCum[origCum.length - 1] || 0;
+        var scale = _niceScale(0, yMax * 1.05, 6);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Y-axis grid + labels
+        ctx.font = font;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (var i = 0; i < scale.ticks.length; i++) {
+            var y = m.top + ph - (scale.ticks[i] - scale.min) / (scale.max - scale.min) * ph;
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(Math.round(m.left) + 0.5, Math.round(y) + 0.5);
+            ctx.lineTo(Math.round(m.left + pw) + 0.5, Math.round(y) + 0.5);
+            ctx.stroke();
+            ctx.fillStyle = '#80868b';
+            ctx.fillText(_fmtAxis(scale.ticks[i]), m.left - 6, y);
+        }
+
+        // X-axis labels
+        var xStep = Math.max(1, Math.floor(maxLen / 10));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (var i = 0; i < maxLen; i += xStep) {
+            var x = m.left + (maxLen > 1 ? (i / (maxLen - 1)) * pw : pw / 2);
+            ctx.fillText((i + 1) + '月', x, m.top + ph + 6);
+        }
+
+        // Draw area between lines (savings)
+        if (hasDiff) {
+            var ds1 = _downsample(origCum, 150);
+            var ds2 = _downsample(modCum, 150);
+            ctx.beginPath();
+            for (var i = 0; i < ds1.length; i++) {
+                var origIdx = Math.round(i / (ds1.length - 1) * (origCum.length - 1));
+                var px = m.left + (origCum.length > 1 ? (origIdx / (origCum.length - 1)) * pw : pw / 2);
+                var py = m.top + ph - (ds1[i] - scale.min) / (scale.max - scale.min) * ph;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            for (var i = ds2.length - 1; i >= 0; i--) {
+                var origIdx = Math.round(i / (ds2.length - 1) * (modCum.length - 1));
+                var px = m.left + (modCum.length > 1 ? (origIdx / (modCum.length - 1)) * pw : pw / 2);
+                var py = m.top + ph - (ds2[i] - scale.min) / (scale.max - scale.min) * ph;
+                ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(16,185,129,0.15)';
+            ctx.fill();
+        }
+
+        // Draw lines
+        function drawLine(data, color) {
+            var ds = _downsample(data, 150);
+            ctx.beginPath();
+            for (var i = 0; i < ds.length; i++) {
+                var origIdx = Math.round(i / (ds.length - 1) * (data.length - 1));
+                var px = m.left + (data.length > 1 ? (origIdx / (data.length - 1)) * pw : pw / 2);
+                var py = m.top + ph - (ds[i] - scale.min) / (scale.max - scale.min) * ph;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        drawLine(origCum, '#ef4444');
+        if (hasDiff) drawLine(modCum, '#10b981');
+
+        // Savings annotation
+        if (hasDiff) {
+            var maxIdx = 0;
+            var maxDiff = 0;
+            for (var i = 0; i < Math.min(origCum.length, modCum.length); i++) {
+                var diff = origCum[i] - modCum[i];
+                if (diff > maxDiff) { maxDiff = diff; maxIdx = i; }
+            }
+            if (maxDiff > 0) {
+                var ax = m.left + (maxIdx / (maxLen - 1)) * pw;
+                var ay = m.top + ph - (origCum[maxIdx] - scale.min) / (scale.max - scale.min) * ph;
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('节省 ¥' + _formatNumber(summary.savedInterest, 0), ax, ay - 8);
+                ctx.beginPath();
+                ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Legend
+        var legendItems = [{ name: '原始累计利息', color: '#ef4444' }];
+        if (hasDiff) legendItems.push({ name: '提前还款累计利息', color: '#10b981' });
+        _drawLegend(ctx, w, m.top + ph + 22, legendItems);
+
+        // Tooltip
+        _initTooltip();
+        s.canvas.onmousemove = function(e) {
+            var rect = s.canvas.getBoundingClientRect();
+            var mx = e.clientX - rect.left;
+            var my = e.clientY - rect.top;
+            if (mx < m.left || mx > m.left + pw || my < m.top || my > m.top + ph) {
+                _hideTooltip();
+                return;
+            }
+            var ratio = (mx - m.left) / pw;
+            var idx = Math.round(ratio * (maxLen - 1));
+            idx = Math.max(0, Math.min(idx, maxLen - 1));
+            var html = '<b>第' + (idx + 1) + '月</b><br>';
+            html += '<span style="color:#ef4444">●</span> 原始: ¥' + _formatNumber(origCum[idx], 0) + '<br>';
+            if (hasDiff && idx < modCum.length) {
+                html += '<span style="color:#10b981">●</span> 提前还款: ¥' + _formatNumber(modCum[idx], 0) + '<br>';
+                html += '节省: ¥' + _formatNumber(origCum[idx] - modCum[idx], 0);
+            }
+            _showTooltip(e.clientX, e.clientY, html);
+        };
+        s.canvas.onmouseleave = function() { _hideTooltip(); };
+    }
+
+    function renderChartOverview(summary) {
+        var s = _setupCanvas('chart-overview');
+        if (!s) return;
+        var ctx = s.ctx, w = s.w, h = s.h;
+        var m = { top: 30, right: 60, bottom: 45, left: 60 };
+        var pw = w - m.left - m.right;
+        var ph = h - m.top - m.bottom;
+        var font = '12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+        var hasDiff = summary.savedInterest > 0.01;
+        var origPayment = summary.originalTotalPayment;
+        var origInterest = summary.originalTotalInterest;
+        var origMonths = summary.originalMonths || summary.originalTotalMonths || 0;
+        var newPayment = summary.newTotalPayment;
+        var newInterest = summary.newTotalInterest;
+        var newMonths = summary.newMonths || summary.newTotalMonths || 0;
+
+        var groups = [
+            { label: '总还款额', origVal: origPayment, newVal: newPayment, unit: '' },
+            { label: '总利息', origVal: origInterest, newVal: newInterest, unit: '' },
+            { label: '还款月数', origVal: origMonths, newVal: newMonths, unit: '月' }
+        ];
+
+        ctx.clearRect(0, 0, w, h);
+
+        var groupCount = groups.length;
+        var groupWidth = pw / groupCount;
+        var barWidth = groupWidth * 0.25;
+        var barGap = 8;
+
+        for (var g = 0; g < groupCount; g++) {
+            var group = groups[g];
+            var cx = m.left + groupWidth * g + groupWidth / 2;
+
+            // Normalize: bar height as proportion of the max value in this group
+            var maxVal = Math.max(group.origVal || 0, group.newVal || 0, 1);
+            var origH = (group.origVal / maxVal) * ph * 0.85;
+            var newH = hasDiff ? (group.newVal / maxVal) * ph * 0.85 : 0;
+
+            // Original bar
+            var bx1 = cx - barWidth - barGap / 2;
+            var by1 = m.top + ph - origH;
+            var grad1 = ctx.createLinearGradient(0, by1, 0, m.top + ph);
+            grad1.addColorStop(0, '#3b82f6');
+            grad1.addColorStop(1, '#93c5fd');
+            ctx.fillStyle = grad1;
+            ctx.beginPath();
+            ctx.moveTo(bx1, m.top + ph);
+            ctx.lineTo(bx1, by1 + 4);
+            ctx.quadraticCurveTo(bx1, by1, bx1 + 4, by1);
+            ctx.lineTo(bx1 + barWidth - 4, by1);
+            ctx.quadraticCurveTo(bx1 + barWidth, by1, bx1 + barWidth, by1 + 4);
+            ctx.lineTo(bx1 + barWidth, m.top + ph);
+            ctx.fill();
+
+            // Label on top
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 11px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            var origLabel = group.unit ? group.origVal + group.unit : _formatWan(group.origVal);
+            ctx.fillText(origLabel, bx1 + barWidth / 2, by1 - 4);
+
+            // New bar
+            if (hasDiff) {
+                var bx2 = cx + barGap / 2;
+                var by2 = m.top + ph - newH;
+                var grad2 = ctx.createLinearGradient(0, by2, 0, m.top + ph);
+                grad2.addColorStop(0, '#10b981');
+                grad2.addColorStop(1, '#6ee7b7');
+                ctx.fillStyle = grad2;
+                ctx.beginPath();
+                ctx.moveTo(bx2, m.top + ph);
+                ctx.lineTo(bx2, by2 + 4);
+                ctx.quadraticCurveTo(bx2, by2, bx2 + 4, by2);
+                ctx.lineTo(bx2 + barWidth - 4, by2);
+                ctx.quadraticCurveTo(bx2 + barWidth, by2, bx2 + barWidth, by2 + 4);
+                ctx.lineTo(bx2 + barWidth, m.top + ph);
+                ctx.fill();
+
+                var newLabel = group.unit ? group.newVal + group.unit : _formatWan(group.newVal);
+                ctx.fillText(newLabel, bx2 + barWidth / 2, by2 - 4);
+            }
+
+            // X-axis label
+            ctx.fillStyle = '#5f6368';
+            ctx.font = font;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(group.label, cx, m.top + ph + 8);
+        }
+
+        // Legend
+        var legendItems = [{ name: '原始方案', color: '#3b82f6' }];
+        if (hasDiff) legendItems.push({ name: '提前还款后', color: '#10b981' });
+        _drawLegend(ctx, w, m.top + ph + 26, legendItems);
+    }
+
+    // Resize handler
+    window.addEventListener('resize', function() {
+        clearTimeout(_resizeTimer);
+        _resizeTimer = setTimeout(function() {
+            if (AppState.originalSchedule) {
+                renderAllCharts(AppState.originalSchedule, AppState.modifiedSchedule, AppState.summary);
+            }
+        }, 250);
+    });
+
+    // ---- Module 6: Detail Table Renderer ----
+
+    function renderDetailTable(schedule, tabType) {
+        var tbody = document.getElementById('detail-table-body');
+        if (!schedule || schedule.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--color-text-tertiary);padding:40px;font-family:var(--font-family);">暂无数据</td></tr>';
+            return;
+        }
+
+        var totalPayment = 0, totalPrincipal = 0, totalInterest = 0;
+        var rows = '';
+
+        for (var i = 0; i < schedule.length; i++) {
+            var e = schedule[i];
+            totalPayment = _r(totalPayment + e.payment + e.prepaymentAmount);
+            totalPrincipal = _r(totalPrincipal + e.principal);
+            totalInterest = _r(totalInterest + e.interest);
+
+            var rowClass = e.isPrepayment ? ' class="row-prepayment"' : '';
+            var note = e.isPrepayment ? '<span class="badge-prepayment">提前还款 ¥' + _formatNumber(e.prepaymentAmount, 2) + '</span>' : (e.note || '');
+
+            rows += '<tr' + rowClass + '>' +
+                '<td>' + e.month + '</td>' +
+                '<td>' + (e.date || '--') + '</td>' +
+                '<td>' + _formatNumber(e.payment + e.prepaymentAmount, 2) + '</td>' +
+                '<td>' + _formatNumber(e.principal, 2) + '</td>' +
+                '<td>' + _formatNumber(e.interest, 2) + '</td>' +
+                '<td>' + _formatNumber(e.remainingPrincipal, 2) + '</td>' +
+                '<td style="text-align:left;font-family:var(--font-family);">' + note + '</td>' +
+                '</tr>';
+        }
+
+        tbody.innerHTML = rows;
+
+        // Update totals
+        document.getElementById('total-monthly').textContent = _formatNumber(totalPayment, 2);
+        document.getElementById('total-principal').textContent = _formatNumber(totalPrincipal, 2);
+        document.getElementById('total-interest').textContent = _formatNumber(totalInterest, 2);
+
+        // Update tab active state
+        var tabOriginal = document.getElementById('tab-original');
+        var tabModified = document.getElementById('tab-modified');
+        tabOriginal.classList.toggle('active', tabType === 'original');
+        tabModified.classList.toggle('active', tabType === 'modified');
+    }
+
+    // ---- Module: localStorage Persistence ----
+
+    function saveFormState() {
+        try {
+            var methodEl = document.querySelector('input[name="repayment-method"]:checked');
+            var state = {
+                loanType: AppState.loanType,
+                singleAmount: parseFloat(document.getElementById('loan-amount').value) || 0,
+                annualRate: parseFloat(document.getElementById('annual-rate').value) || 0,
+                fundAmount: parseFloat(document.getElementById('fund-amount').value) || 0,
+                fundRate: parseFloat(document.getElementById('fund-rate').value) || 0,
+                commercialAmount: parseFloat(document.getElementById('commercial-amount').value) || 0,
+                commercialRate: parseFloat(document.getElementById('commercial-rate').value) || 0,
+                loanYears: parseInt(document.getElementById('loan-years').value) || 30,
+                repaymentMethod: methodEl ? methodEl.value : 'equal_installment',
+                startDate: document.getElementById('start-date').value,
+                paymentDay: parseInt(document.getElementById('payment-day').value) || 15,
+                prepayments: AppState.prepayments
+            };
+            localStorage.setItem('mortgage_calc_state', JSON.stringify(state));
+        } catch(e) {}
+    }
+
+    function loadFormState() {
+        try {
+            var raw = localStorage.getItem('mortgage_calc_state');
+            if (!raw) return;
+            var state = JSON.parse(raw);
+
+            // Restore loan type
+            if (state.loanType) {
+                var radio = document.getElementById('loan-type-' + state.loanType);
+                if (radio) { radio.checked = true; AppState.loanType = state.loanType; }
+            }
+
+            // Toggle field visibility first
+            toggleLoanTypeFields();
+
+            // Restore single loan fields
+            if (state.singleAmount) { document.getElementById('loan-amount').value = state.singleAmount; }
+            if (state.annualRate) { document.getElementById('annual-rate').value = state.annualRate; }
+
+            // Restore combined loan fields
+            if (state.fundAmount) { document.getElementById('fund-amount').value = state.fundAmount; }
+            if (state.fundRate) { document.getElementById('fund-rate').value = state.fundRate; }
+            if (state.commercialAmount) { document.getElementById('commercial-amount').value = state.commercialAmount; }
+            if (state.commercialRate) { document.getElementById('commercial-rate').value = state.commercialRate; }
+
+            // Restore loan years
+            if (state.loanYears) { document.getElementById('loan-years').value = state.loanYears; }
+
+            // Restore repayment method
+            if (state.repaymentMethod) {
+                var methodRadio = document.getElementById('method-equal-' + (state.repaymentMethod === 'equal_installment' ? 'installment' : 'principal'));
+                if (methodRadio) { methodRadio.checked = true; }
+            }
+
+            // Restore start date
+            if (state.startDate) { document.getElementById('start-date').value = state.startDate; }
+
+            // Restore payment day
+            if (state.paymentDay) { document.getElementById('payment-day').value = state.paymentDay; }
+
+            // Restore prepayment records (skip empty/invalid ones)
+            if (state.prepayments && state.prepayments.length > 0) {
+                for (var i = 0; i < state.prepayments.length; i++) {
+                    var p = state.prepayments[i];
+                    // Skip empty records — no date or no amount means user never completed this entry
+                    if (!p.date && (!p.amount || p.amount <= 0)) continue;
+                    addPrepayment();
+                    // Find the last added record and fill its values
+                    var records = document.querySelectorAll('.prepayment-record');
+                    var lastRecord = records[records.length - 1];
+                    if (lastRecord) {
+                        var dateInput = lastRecord.querySelector('.prepay-date');
+                        var amountInput = lastRecord.querySelector('.prepay-amount');
+                        var strategyRadios = lastRecord.querySelectorAll('.prepay-strategy');
+                        var targetSelect = lastRecord.querySelector('.prepay-target');
+
+                        if (dateInput && p.date) { dateInput.value = p.date; }
+                        if (amountInput && p.amount) { amountInput.value = (p.amount / 10000); }
+                        if (strategyRadios) {
+                            for (var s = 0; s < strategyRadios.length; s++) {
+                                if (strategyRadios[s].value === p.strategy) { strategyRadios[s].checked = true; }
+                            }
+                        }
+                        if (targetSelect && p.target) { targetSelect.value = p.target; }
+                    }
+                }
+            }
+        } catch(e) {}
+    }
+
+    // ---- Module 7: Event Handlers & Initialization ----
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // === STEP 1: Form defaults (must run first, no dependencies) ===
+        var today = new Date();
+        var todayStr = today.getFullYear() + '-' +
+            (today.getMonth() + 1 < 10 ? '0' : '') + (today.getMonth() + 1) + '-' +
+            (today.getDate() < 10 ? '0' : '') + today.getDate();
+        document.getElementById('start-date').value = todayStr;
+
+        // Populate payment day select (1-28)
+        var paymentDaySelect = document.getElementById('payment-day');
+        for (var d = 1; d <= 28; d++) {
+            var opt = document.createElement('option');
+            opt.value = d;
+            opt.textContent = '\u6BCF\u6708' + d + '\u65E5';
+            if (d === 15) { opt.selected = true; }
+            paymentDaySelect.appendChild(opt);
+        }
+
+        // Set default rates and field visibility
+        setDefaultRates();
+        toggleLoanTypeFields();
+
+        // Restore saved state from localStorage (overrides defaults)
+        loadFormState();
+
+        // === STEP 2: Wire ALL event handlers (no dependencies) ===
+
+        // Calculate button
+        document.getElementById('btn-calculate').addEventListener('click', function () {
+            calculate();
+        });
+
+        // Loan type change
+        var loanTypeRadios = document.querySelectorAll('input[name="loan-type"]');
+        for (var lt = 0; lt < loanTypeRadios.length; lt++) {
+            loanTypeRadios[lt].addEventListener('change', function () {
+                AppState.loanType = this.value;
+                toggleLoanTypeFields();
+                setDefaultRates();
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(function () { updateStateFromForm(); saveFormState(); }, 1000);
+            });
+        }
+
+        // Add prepayment
+        document.getElementById('btn-add-prepayment').addEventListener('click', function () {
+            addPrepayment();
+        });
+
+        // Delete prepayment (delegated)
+        document.getElementById('prepayment-list').addEventListener('click', function (e) {
+            var btn = e.target.closest('.btn-delete-prepayment');
+            if (btn) {
+                removePrepayment(btn.getAttribute('data-index'));
+            }
+        });
+
+        // Tab switching
+        document.getElementById('tab-original').addEventListener('click', function () {
+            if (AppState.originalSchedule) {
+                renderDetailTable(AppState.originalSchedule, 'original');
+            }
+        });
+
+        document.getElementById('tab-modified').addEventListener('click', function () {
+            if (AppState.modifiedSchedule) {
+                renderDetailTable(AppState.modifiedSchedule, 'modified');
+            }
+        });
+
+        // Auto-recalculate on input change if results are already showing
+        var autoRecalcTimer = null;
+        var autoSaveTimer = null;
+        var formInputs = document.querySelectorAll(
+            '#loan-amount, #annual-rate, #fund-amount, #fund-rate, #commercial-amount, #commercial-rate, ' +
+            '#loan-years, #start-date, #payment-day'
+        );
+        for (var fi = 0; fi < formInputs.length; fi++) {
+            formInputs[fi].addEventListener('change', function () {
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(function () { updateStateFromForm(); saveFormState(); }, 1000);
+                if (_resultsShown) {
+                    clearTimeout(autoRecalcTimer);
+                    autoRecalcTimer = setTimeout(function () { calculate(); }, 500);
+                }
+            });
+        }
+
+        // Repayment method radios
+        var methodRadios = document.querySelectorAll('input[name="repayment-method"]');
+        for (var mr = 0; mr < methodRadios.length; mr++) {
+            methodRadios[mr].addEventListener('change', function () {
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(function () { updateStateFromForm(); saveFormState(); }, 1000);
+                if (_resultsShown) {
+                    clearTimeout(autoRecalcTimer);
+                    autoRecalcTimer = setTimeout(function () { calculate(); }, 500);
+                }
+            });
+        }
+
+        // Delegated handlers for prepayment inputs
+        document.getElementById('prepayment-list').addEventListener('change', function () {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(function () { updateStateFromForm(); saveFormState(); }, 1000);
+            if (_resultsShown) {
+                clearTimeout(autoRecalcTimer);
+                autoRecalcTimer = setTimeout(function () { calculate(); }, 500);
+            }
+        });
+        document.getElementById('prepayment-list').addEventListener('input', function () {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(function () { updateStateFromForm(); saveFormState(); }, 1000);
+            if (_resultsShown) {
+                clearTimeout(autoRecalcTimer);
+                autoRecalcTimer = setTimeout(function () { calculate(); }, 800);
+            }
+        });
+
+        });
+    </script>
+
+</body>
+</html>
